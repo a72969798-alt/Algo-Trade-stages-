@@ -395,3 +395,7 @@ async function pullRemote(){
 document.getElementById("eDate").value=new Date().toISOString().slice(0,10);
 renderChecklist(); renderAll(); initSync();
 initTilt(); showPage();
+
+/* V5 sidebar hide/show — left space waste fix */
+window.toggleNav=function(){document.body.classList.toggle("nav-hidden");try{localStorage.setItem("algoNavHidden",document.body.classList.contains("nav-hidden")?"1":"0")}catch(e){}};
+(function(){try{var saved=localStorage.getItem("algoNavHidden");if(saved==="1"||(saved===null&&window.innerWidth<=760))document.body.classList.add("nav-hidden")}catch(e){if(window.innerWidth<=760)document.body.classList.add("nav-hidden")}})();
