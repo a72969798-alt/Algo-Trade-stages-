@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algo Strategy Test Platform</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Algo Strategy Test Platform</h1>
+    <p>Paper trade mattum. Live order illa. Ella device-layum same data.</p>
+  </div>
+  <div id="syncBox" class="sync"></div>
+</header>
+
+<nav id="tabs">
+  <button data-tab="dashboard" class="active">Dashboard</button>
+  <button data-tab="today">Innaiku Check</button>
+  <button data-tab="strategies">Strategies</button>
+  <button data-tab="analysis">Analysis</button>
+  <button data-tab="log">Test Log</button>
+  <button data-tab="install">Install</button>
+  <button data-tab="bot">AI Bot</button>
+</nav>
+
+<main>
+<section id="tab-dashboard" class="tab active">
+  <div id="summaryCards" class="cards"></div>
+  <div id="alerts"></div>
+  <h2>Strategy Leaderboard</h2>
+  <div id="leaderboard"></div>
+</section>
+
+<section id="tab-today" class="tab">
+  <h2>Innaiku Check</h2>
+  <div class="grid2">
+    <div class="panel">
+      <label>Instrument <select id="chkInstrument"><option>NIFTYBEES</option><option>GOLDBEES</option></select></label>
+      <label>Price ippo <input id="chkPrice" type="number" step="0.01"></label>
+      <label>Daily level (previous day high) <input id="chkLevel" type="number" step="0.01"></label>
+      <label>Nifty price <input id="chkNifty" type="number" step="0.01"></label>
+      <label>Nifty level <input id="chkNiftyLevel" type="number" step="0.01"></label>
+      <div id="checklist"></div>
+      <div id="checkResult" class="result"></div>
+    </div>
+    <div class="panel">
+      <h3>Risk Calculator</h3>
+      <label>Entry price <input id="riskEntry" type="number" step="0.01"></label>
+      <label>Stop loss <input id="riskStop" type="number" step="0.01"></label>
+      <label>Paper capital ₹ <input id="riskCapital" type="number" value="1500"></label>
+      <label>Max risk ₹ <input id="riskMax" type="number" value="30"></label>
+      <label>Target R <input id="riskR" type="number" step="0.5" value="2"></label>
+      <button class="primary" onclick="calcRisk()">Calculate pannu</button>
+      <div id="riskResult" class="result"></div>
+      <h3>Kill Switch</h3>
+      <div id="killSwitch"></div>
+      <h3>Time Suggestion</h3>
+      <p>Entry window: <b>9:45 AM – 11:30 AM</b>. 1:00 PM-ku apram pudhu entry venaam. Exit: target / stop loss / <b>3:15 PM</b>.</p>
+      <h3>Trade edukka munnadi</h3>
+      <p><b>Thevai:</b> level hold, direction confirm, 15 min structure, 5 min trigger, stop loss, target, qty, risk ellaame clear.</p>
+      <p><b>Thevai illa / venaam:</b> emotion, revenge trade, chase panna entry, options, leverage, averaging, score 5-ku keela entry.</p>
+    </div>
+  </div>
+</section>
+
+<section id="tab-strategies" class="tab">
+  <h2>Strategies</h2>
+  <div id="strategyCards"></div>
+</section>
+
+<section id="tab-analysis" class="tab">
+  <h2>Analysis</h2>
+  <div class="grid2">
+    <div class="panel"><h3>Cumulative P&amp;L + Drawdown</h3><canvas id="pnlChart" width="640" height="260"></canvas><div id="drawdownInfo"></div></div>
+    <div class="panel"><h3>Signal Funnel</h3><div id="funnel"></div><h3>Reject Reasons</h3><div id="rejects"></div></div>
+  </div>
+  <div class="grid2">
+    <div class="panel"><h3>Time Analysis</h3><div id="timeAnalysis"></div><h3>Weekday Analysis</h3><div id="weekdayAnalysis"></div></div>
+    <div class="panel"><h3>Market Condition</h3><div id="marketAnalysis"></div><h3>Emotion Analysis</h3><div id="emotionAnalysis"></div></div>
+  </div>
+  <div class="panel">
+    <h3>Backtest (past daily OHLC)</h3>
+    <p>Daily candle assumption: previous day high break aana next day open entry, stop = previous day low, target = entry + 2R, exit target/stop/day close. Intraday exact order theriyaadhu.</p>
+    <label>Strategy <select id="btStrategy"></select></label>
+    <label>Instrument <input id="btInstrument" value="NIFTYBEES"></label>
+    <label>OHLC CSV (date,open,high,low,close — oru line oru day)
+      <textarea id="btCsv" rows="7" placeholder="2026-12-15,290,292,289,291"></textarea></label>
+    <button class="primary" onclick="runBacktest()">Backtest run pannu</button>
+    <div id="backtestResults"></div>
+  </div>
+  <div class="panel">
+    <h3>Weekly AI Review</h3>
+    <button class="primary" onclick="weeklyReview()">Weekly review generate pannu</button>
+    <div id="weeklyReviewOut" class="result"></div>
+    <h3>Trade Replay + Mistake Check</h3>
+    <label>Entry select pannu <select id="replaySelect" onchange="renderReplay()"></select></label>
+    <div id="replayOut" class="result"></div>
+  </div>
+</section>
+
+<section id="tab-log" class="tab">
+  <h2>Test Log</h2>
+  <form id="entryForm" class="panel formgrid">
+    <label>Strategy <select id="eStrategy"></select></label>
+    <label>Date <input id="eDate" type="date" required></label>
+    <label>Instrument <input id="eInstrument" value="NIFTYBEES" required></label>
+    <label>Kind <select id="eKind"><option value="signal">Signal check</option><option value="trade">Paper trade</option></select></label>
+    <label>Signal <select id="eSignal"><option value="no">No</option><option value="yes">Yes</option></select></label>
+    <label>Score /6 <input id="eScore" type="number" min="0" max="6"></label>
+    <label>Price at check <input id="ePrice" type="number" step="0.01"></label>
+    <label>Entry price <input id="eEntry" type="number" step="0.01"></label>
+    <label>Entry time <input id="eEntryTime" type="time"></label>
+    <label>Exit price <input id="eExit" type="number" step="0.01"></label>
+    <label>Exit time <input id="eExitTime" type="time"></label>
+    <label>Exit reason <input id="eExitReason" placeholder="Target / SL / 3:15 PM"></label>
+    <label>Stop loss <input id="eStop" type="number" step="0.01"></label>
+    <label>Target <input id="eTarget" type="number" step="0.01"></label>
+    <label>Qty <input id="eQty" type="number"></label>
+    <label>Charges ₹ <input id="eCharges" type="number" step="0.01" value="0"></label>
+    <label>Market condition <input id="eMarket" placeholder="Sideways / Trend / Recovery"></label>
+    <label>Emotion <input id="eEmotion" value="Calm"></label>
+    <label>Rule followed <select id="eRule"><option value="true">Yes</option><option value="false">No</option></select></label>
+    <label class="wide">Notes / lesson <textarea id="eNotes" rows="3"></textarea></label>
+    <button class="primary" type="submit">Test log-la save pannu</button>
+  </form>
+  <div class="row">
+    <button class="primary" onclick="exportExcel()">Excel export pannu</button>
+    <button onclick="exportJson()">Data backup JSON</button>
+  </div>
+  <div id="entryList"></div>
+  <div class="panel">
+    <h3>Screenshot Journal</h3>
+    <label>Chart screenshot <input id="shotFile" type="file" accept="image/*"></label>
+    <label>Lesson <textarea id="shotLesson" rows="2"></textarea></label>
+    <button class="primary" onclick="addScreenshot()">Screenshot save pannu</button>
+    <div id="screenshots" class="shots"></div>
+  </div>
+</section>
+
+<section id="tab-install" class="tab">
+  <h2>Install Strategy</h2>
+  <h3>Ready Templates</h3>
+  <div id="templates"></div>
+  <form id="strategyForm" class="panel formgrid">
+    <h3 class="wide">Pudhu Custom Strategy</h3>
+    <label>Name <input id="sName" required></label>
+    <label>Version <input id="sVersion" value="V1"></label>
+    <label>Type <input id="sType" placeholder="Breakout / Trend"></label>
+    <label>Instruments <input id="sInstruments" value="NIFTYBEES / GOLDBEES"></label>
+    <label>Timeframe <input id="sTimeframe"></label>
+    <label>Capital ₹ <input id="sCapital" type="number" value="1500"></label>
+    <label>Max risk ₹ <input id="sMaxRisk" type="number" value="30"></label>
+    <label>Target R <input id="sTargetR" type="number" step="0.5" value="2"></label>
+    <label>Max qty rule <input id="sMaxQty" value="Max position Rs 900, oru naal 1 trade"></label>
+    <label>Test goal days <input id="sGoal" type="number" value="40"></label>
+    <label class="wide">Entry rule <textarea id="sEntry" rows="3" required></textarea></label>
+    <label class="wide">Exit rule <textarea id="sExit" rows="3" required></textarea></label>
+    <label class="wide">Notes <textarea id="sNotes" rows="2"></textarea></label>
+    <button class="primary" type="submit">Strategy install pannu</button>
+  </form>
+</section>
+
+<section id="tab-bot" class="tab">
+  <h2>AI Bot</h2>
+  <div class="panel">
+    <label>Mode
+      <select id="botMode">
+        <option value="fast">Fast AI Bot (website data vachu answer)</option>
+        <option value="muse">Muse live-connect (Muse kitta kelvi queue aagum)</option>
+      </select>
+    </label>
+    <p class="muted">Muse live mode: kelvi sync aagum. Muse adha paathu answer save panna dhaan answer varum. Website thaniya Muse API key use pannaadhu.</p>
+    <div id="chatBox" class="chat"></div>
+    <div class="row">
+      <input id="chatInput" placeholder="Tanglish-la kelvi kelu… e.g. V2 eppadi irukku?">
+      <button class="primary" onclick="askBot()">Kelvi kelu</button>
+      <button onclick="clearChat()">Chat clear</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>Paper trading only. Idhu live order podaathu. Broker password, OTP, PIN, API secret inga podaatha.</footer>
+<script src="app.js"></script>
+</body>
+</html>

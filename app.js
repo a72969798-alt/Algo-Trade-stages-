@@ -1,0 +1,309 @@
+const seed = {
+  strategies: [
+    {id:1,name:"Ajai Algo",version:"V1",type:"ETF Confirmation Swing",instruments:"NIFTYBEES / GOLDBEES",timeframe:"Daily check 9:45 AM apram",capital:1500,maxRisk:30,targetR:1.5,maxQty:"Max position Rs 900, oru naal 1 paper trade, 1 instrument",testGoalDays:40,status:"testing",source:"mine",parentId:null,
+     entryRule:"NIFTYBEES level-ku mela hold + Nifty confirm, illa GOLDBEES level-ku mela hold. Rendume confirm aanaalum onnu dhaan choose pannanum. Entry-ku munnadi stop loss, target, qty, risk ezhudhanum. Level-ku keela irundha NO TRADE.",
+     exitRule:"Target minimum 1.5R. Stop loss illa target, edhu first varudho adhu exit. Naduvula emotion-la rule maatha koodadhu. Loss apram revenge trade venaam.",
+     notes:"First 40 trading days rules maatha koodadhu. Apram data paathu keep / watch / remove decision."},
+    {id:2,name:"Ajai Algo",version:"V2",type:"3 Filter Confirmation",instruments:"NIFTYBEES / GOLDBEES",timeframe:"15 min structure + 5 min trigger, entry 9:45-11:30 AM",capital:1500,maxRisk:30,targetR:2,maxQty:"NIFTYBEES max 3, GOLDBEES max 5, max position Rs 900, oru naal 1 trade",testGoalDays:40,status:"testing",source:"mine",parentId:null,
+     entryRule:"Filter 1 Direction: level-ku mela price + Nifty confirm. Filter 2: 15 min higher high + higher low, level hold; 30 nimishathula level 2 time cross panna sideways chop, no trade. Filter 3: 5 min candle level-ku mela close, adutha candle hold; chase panna koodadhu, retest varattum. Score 6-la 5 illa 6 vandha dhaan paper entry (direction, level hold, 15m structure, 5m trigger, time, 2R).",
+     exitRule:"Stop loss breakout candle low-ku keela illa level-ku keela chinna buffer. Target 2R. 1R profit vandha SL entry price-ku maathu (breakeven). Exit: target / SL / 3:15 PM. Kill switch: 2 naal continuous SL-na adutha naal observation mattum; week loss Rs 90-na andha week stop.",
+     notes:"28 Dec 2026 restart: pazhaya fixed levels stale, ini daily level = previous trading day high. 28 Dec levels: NIFTYBEES 291.98, Nifty 25,496, GOLDBEES 103.25, no-chase NIFTYBEES 292.85 / GOLDBEES 103.56. Filters, score, 2R, Rs 30 risk ellaame same. V1-um V2-um separate-aa test pannanum."}
+  ],
+  entries: [
+    {id:1,strategyId:1,date:"2026-12-18",instrument:"NIFTYBEES",kind:"signal",signal:"no",score:null,priceAtCheck:292.62,entryPrice:null,entryTime:"08:28",exitPrice:null,exitTime:"",exitReason:"",stopLoss:null,target:null,qty:null,charges:0,marketCondition:"Sideways",emotion:"Calm",ruleFollowed:true,notes:"Pre-market check, 17 Dec close. Level 293.10-ku keela, V1 signal illa. V2 score 9:45 check apram dhaan."},
+    {id:2,strategyId:1,date:"2026-12-18",instrument:"GOLDBEES",kind:"signal",signal:"no",score:null,priceAtCheck:103.04,entryPrice:null,entryTime:"08:28",exitPrice:null,exitTime:"",exitReason:"",stopLoss:null,target:null,qty:null,charges:0,marketCondition:"Sideways",emotion:"Calm",ruleFollowed:true,notes:"Pre-market check, 17 Dec close. Level 103.35-ku keela, V1 signal illa."},
+    {id:3,strategyId:1,date:"2026-12-18",instrument:"NIFTYBEES",kind:"signal",signal:"yes",score:null,priceAtCheck:293.82,entryPrice:null,entryTime:"11:13",exitPrice:null,exitTime:"",exitReason:"",stopLoss:null,target:null,qty:null,charges:0,marketCondition:"Recovery / up",emotion:"Calm",ruleFollowed:true,notes:"Price 293.82 level-ku mela, Nifty 25,758. V1 signal yes. V2 15m structure + 5m trigger verify aagala, score guess pannala. Paper entry confirm aagala."}
+  ],
+  templates: [
+    {id:"prev-day-high",name:"Previous Day High Breakout",type:"Breakout",instruments:"NIFTYBEES / GOLDBEES",timeframe:"15 min + 5 min trigger",targetR:2,bestFor:"Trend day, level clear-aa theriyura day",avoidWhen:"Sideways chop, level-a 30 nimishathula 2 time cross panna day",entryRule:"Daily level = previous trading day high. Price level-ku mela hold aaganum, 15 min higher high + higher low, 5 min candle level-ku mela close + adutha candle hold. Entry 9:45-11:30 mattum. Level-la irundhu romba dhooram oditta chase pannaadha, retest varattum.",exitRule:"Stop loss breakout candle low-ku keela illa level-ku keela chinna buffer. Target 2R. 1R profit vandha SL entry price-ku maathu. Exit: target / SL / 3:15 PM, edhu first-o adhu."},
+    {id:"ema-pullback",name:"EMA Trend Pullback",type:"Trend",instruments:"NIFTYBEES / GOLDBEES",timeframe:"15 min",targetR:2,bestFor:"Steady uptrend day",avoidWhen:"Sideways, EMA flat-aa irukura day",entryRule:"15 min chart-la price 20 EMA-ku mela, EMA slope up. Price EMA kitta pullback vandhu, bullish candle close aana paper entry. Entry 9:45-11:30. EMA-ku keela close aana no trade.",exitRule:"Stop loss pullback candle low-ku keela. Target 2R illa previous high. Price 20 EMA-ku keela close aana exit. 3:15 PM final exit."},
+    {id:"rsi-sideways",name:"RSI Sideways Reversal",type:"Mean Reversion",instruments:"NIFTYBEES / GOLDBEES",timeframe:"15 min",targetR:1.5,bestFor:"Sideways range day",avoidWhen:"Strong trend day, news day",entryRule:"Market sideways-nu confirm aana mattum. RSI 30-ku keela poi, thirumba 30-ku mela cross aagum bodhu paper entry. Support kitta irukanum. Strong downtrend-la idhu use pannaadha.",exitRule:"Stop loss support-ku keela. Target range naduvula illa 1.5R, edhu first-o adhu. RSI 60 vandha exit consider pannu. 3:15 PM final exit."},
+    {id:"opening-range",name:"Opening Range Breakout",type:"Breakout",instruments:"NIFTYBEES / GOLDBEES",timeframe:"15 min range + 5 min trigger",targetR:2,bestFor:"Gap-up apramum strength irukura day",avoidWhen:"First candle romba perusu, illa price range ulla suthura day",entryRule:"9:15-9:30 first 15 min high dhaan range high. Adhuku mela 5 min candle close + hold aana paper entry. 11:30-ku apram entry venaam. Range romba perusa irundha (risk adhigam) no trade.",exitRule:"Stop loss range high-ku keela illa breakout candle low-ku keela. Target 2R. 1R vandha SL entry-ku maathu. 3:15 PM final exit."}
+  ],
+  backtests: [], screenshots: [], chat: [], museQueue: []
+};
+
+let state = loadLocal();
+let supabaseClient = null, currentUser = null, applyingRemote = false;
+
+function loadLocal(){
+  try{ const s = JSON.parse(localStorage.getItem("algoWebsiteState")); if(s && s.strategies) return s; }catch(e){}
+  return structuredClone(seed);
+}
+function saveLocal(){ localStorage.setItem("algoWebsiteState", JSON.stringify(state)); }
+async function saveState(){
+  saveLocal(); renderAll();
+  if(supabaseClient && currentUser && !applyingRemote){
+    const {error} = await supabaseClient.from("app_state").upsert({user_id:currentUser.id,state,updated_at:new Date().toISOString()});
+    setSync(error ? "Sync error: "+error.message : "Supabase sync aachu ✓ "+new Date().toLocaleTimeString());
+  }
+}
+function setSync(msg){ const el=document.getElementById("syncStatus"); if(el) el.textContent=msg; }
+function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function money(n){ return (n<0?"-₹":"₹")+Math.abs(Number(n||0)).toFixed(2); }
+function num(id){ const v=parseFloat(document.getElementById(id).value); return isNaN(v)?null:v; }
+function strategyName(id){ const s=state.strategies.find(x=>x.id==id); return s?`${s.name} ${s.version}`:"Strategy"; }
+
+function entryPnl(e){
+  if(e.kind!=="trade" || e.entryPrice==null || e.exitPrice==null || !e.qty) return null;
+  return (e.exitPrice-e.entryPrice)*e.qty - (e.charges||0);
+}
+function statsFor(sid){
+  const es = state.entries.filter(e=>e.strategyId==sid);
+  const closed = es.filter(e=>entryPnl(e)!==null);
+  const pnls = closed.map(entryPnl);
+  const wins = pnls.filter(p=>p>0), losses = pnls.filter(p=>p<0);
+  let cum=0,peak=0,maxDD=0; const series=pnls.map(p=>{cum+=p;peak=Math.max(peak,cum);maxDD=Math.max(maxDD,peak-cum);return cum;});
+  const rs = closed.map(e=>{ const risk=(e.entryPrice-(e.stopLoss??e.entryPrice))*e.qty; return risk>0?entryPnl(e)/risk:null; }).filter(x=>x!==null);
+  const health = Math.min(95, Math.round(35 + closed.length*3 + (closed.length?wins.length/closed.length*30:0) + (es.length?es.filter(e=>e.ruleFollowed).length/es.length*10:0)));
+  return {checks:es.length,signalsYes:es.filter(e=>e.signal==="yes").length,closed:closed.length,wins:wins.length,losses:losses.length,
+    winRate:closed.length?Math.round(wins.length/closed.length*100):null,netPnl:pnls.reduce((a,b)=>a+b,0),
+    avgWin:wins.length?wins.reduce((a,b)=>a+b,0)/wins.length:null,avgLoss:losses.length?losses.reduce((a,b)=>a+b,0)/losses.length:null,
+    best:pnls.length?Math.max(...pnls):null,worst:pnls.length?Math.min(...pnls):null,peak,fall:peak-cum,maxDD,series,
+    avgR:rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:null,health,
+    rulePct:es.length?Math.round(es.filter(e=>e.ruleFollowed).length/es.length*100):null,
+    verdict: closed.length<10 ? "Data podhadhu" : (pnls.reduce((a,b)=>a+b,0)>0?"Keep / work aagudhu":"Watch / update pannu")};
+}
+
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active"); document.getElementById("tab-"+b.dataset.tab).classList.add("active");
+});
+
+const checks = ["Direction confirm (level + Nifty)","Level hold aagudhu","15 min higher high + higher low","5 min candle close + adutha candle hold","Time window 9:45–11:30","Risk-reward minimum 2R"];
+function renderChecklist(){
+  document.getElementById("checklist").innerHTML = checks.map((c,i)=>`<label class="check"><input type="checkbox" id="chk${i}" onchange="updateCheck()"> ${c}</label>`).join("");
+  ["chkPrice","chkLevel","chkNifty","chkNiftyLevel"].forEach(id=>document.getElementById(id).oninput=updateCheck);
+  updateCheck();
+}
+function updateCheck(){
+  const score = checks.filter((_,i)=>document.getElementById("chk"+i)?.checked).length;
+  const price=num("chkPrice"),level=num("chkLevel");
+  let extra="";
+  if(price!=null&&level!=null) extra = price>level ? "\nPrice level-ku mela irukku." : "\nPrice level-ku keela — NO TRADE.";
+  if(price!=null&&level!=null&&price>level*1.003) extra += "\nNo-chase level cross aachu, retest varattum.";
+  document.getElementById("checkResult").textContent =
+    `Score: ${score}/6\n` + (score>=5 ? "Paper entry plan consider pannaalaam. Entry, SL, target, qty first ezhudhu." : "Score 5-ku keela — NO TRADE. Signal log mattum podu.") + extra;
+}
+function calcRisk(){
+  const entry=num("riskEntry"),stop=num("riskStop"),cap=num("riskCapital")||1500,maxRisk=num("riskMax")||30,r=num("riskR")||2;
+  const out=document.getElementById("riskResult");
+  if(!entry||!stop||entry<=stop){ out.textContent="Entry stop-loss vida mela irukkanum. Correct-aa podu."; return; }
+  const per=entry-stop; let qty=Math.floor(maxRisk/per);
+  qty=Math.min(qty, Math.floor(900/entry), entry>200?3:5);
+  out.textContent=`Qty: ${qty}\nActual risk: ${money(per*qty)}\nPosition value: ${money(entry*qty)} (max ₹900)\nTarget (${r}R): ₹${(entry+per*r).toFixed(2)}\n1R vandha SL entry price-ku maathu.`;
+}
+
+function renderAll(){
+  const allClosed = state.entries.filter(e=>entryPnl(e)!==null);
+  const net = allClosed.reduce((a,e)=>a+entryPnl(e),0);
+  document.getElementById("summaryCards").innerHTML = [
+    ["Strategies",state.strategies.length],["Signal checks",state.entries.length],["Closed paper trades",allClosed.length],
+    ["Booked paper P&L",money(net)],["Testing",state.strategies.filter(s=>s.status==="testing").length]
+  ].map(([k,v])=>`<div class="card"><span>${k}</span><b>${v}</b></div>`).join("");
+  document.getElementById("alerts").innerHTML = `<div class="alert">Alert onnum illa. Rule follow panni test continue pannu. Paper trade mattum.</div>`;
+
+  document.getElementById("leaderboard").innerHTML = `<div class="panel"><table><tr><th>Strategy</th><th>Health</th><th>Verdict</th><th>Trades</th><th>Win rate</th><th>Net P&L</th><th>Peak / Fall</th></tr>`+
+    state.strategies.map(s=>{const st=statsFor(s.id);return `<tr><td><b>${esc(s.name)} ${esc(s.version)}</b><br><span class="muted">${esc(s.type)}</span></td><td>${st.health}/100</td><td>${st.verdict}</td><td>${st.closed}</td><td>${st.winRate??"—"}${st.winRate!=null?"%":""}</td><td class="${st.netPnl>=0?"pos":"neg"}">${money(st.netPnl)}</td><td>${money(st.peak)} / ${money(st.fall)}</td></tr>`}).join("")+`</table></div>`;
+
+  document.getElementById("strategyCards").innerHTML = state.strategies.map(s=>{const st=statsFor(s.id);return `
+    <div class="strategy"><h3>${esc(s.name)} ${esc(s.version)} <span class="badge">${esc(s.status)}</span><span class="badge">Health ${st.health}</span></h3>
+    <p class="muted">${esc(s.type)} • ${esc(s.instruments)} • ${esc(s.timeframe)}</p>
+    <p><b>Entry:</b> ${esc(s.entryRule)}</p><p><b>Exit:</b> ${esc(s.exitRule)}</p>
+    <p>Capital ${money(s.capital)} • Max risk ${money(s.maxRisk)} • Target ${s.targetR}R • ${esc(s.maxQty)} • Test goal ${s.testGoalDays} days</p>
+    <p>Closed ${st.closed} • Wins ${st.wins} • Losses ${st.losses} • Win rate ${st.winRate??"—"}% • Net ${money(st.netPnl)} • Avg R ${st.avgR?.toFixed(2)??"—"} • Rule ${st.rulePct??"—"}%</p>
+    <p class="muted">${esc(s.notes)}</p>
+    <div class="row"><select onchange="setStatus(${s.id},this.value)">${["testing","keep","watch","update","stop"].map(x=>`<option ${x===s.status?"selected":""}>${x}</option>`).join("")}</select>
+    <button onclick="cloneStrategy(${s.id})">Clone pudhu version</button>
+    <button onclick="editStrategy(${s.id})">Rules edit</button>
+    <button onclick="deleteStrategy(${s.id})">Delete</button></div></div>`}).join("");
+
+  const opts = state.strategies.map(s=>`<option value="${s.id}">${esc(s.name)} ${esc(s.version)}</option>`).join("");
+  ["eStrategy","btStrategy"].forEach(id=>document.getElementById(id).innerHTML=opts);
+  document.getElementById("replaySelect").innerHTML = state.entries.map(e=>`<option value="${e.id}">${e.date} ${esc(e.instrument)} ${esc(strategyName(e.strategyId))}</option>`).join("");
+
+  renderAnalysis(); renderEntries(); renderTemplates(); renderShots(); renderChat(); renderKill(); renderReplay();
+}
+function renderKill(){
+  const closed=state.entries.filter(e=>entryPnl(e)!==null).sort((a,b)=>a.date.localeCompare(b.date));
+  let consec=0; for(let i=closed.length-1;i>=0;i--){ if(entryPnl(closed[i])<0) consec++; else break; }
+  const weekStart=new Date(); weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
+  const weekPnl=closed.filter(e=>new Date(e.date)>=weekStart).reduce((a,e)=>a+entryPnl(e),0);
+  const stop = consec>=2 || weekPnl<=-90;
+  document.getElementById("killSwitch").innerHTML=`<div class="result">${stop?"🔴 KILL SWITCH ON — innaiku observation mattum, paper entry venaam.":"🟢 Kill switch ok. Rule follow pannu."}\nContinuous loss days/trades: ${consec}\nIndha week paper P&L: ${money(weekPnl)} (week loss ₹90-na stop)</div>`;
+}
+function groupStats(keyFn){
+  const m={}; state.entries.forEach(e=>{const k=keyFn(e)||"—"; m[k]=m[k]||{n:0,pnl:0,closed:0}; m[k].n++; const p=entryPnl(e); if(p!==null){m[k].pnl+=p;m[k].closed++;}});
+  return Object.entries(m).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.n}</td><td>${v.closed}</td><td class="${v.pnl>=0?"pos":"neg"}">${money(v.pnl)}</td></tr>`).join("")||"<tr><td>Data illa</td></tr>";
+}
+function renderAnalysis(){
+  const closed=state.entries.filter(e=>entryPnl(e)!==null);
+  document.getElementById("funnel").innerHTML=`<table><tr><td>Checks</td><td>${state.entries.length}</td></tr><tr><td>Signal yes</td><td>${state.entries.filter(e=>e.signal==="yes").length}</td></tr><tr><td>Paper trades closed</td><td>${closed.length}</td></tr><tr><td>Wins</td><td>${closed.filter(e=>entryPnl(e)>0).length}</td></tr></table>`;
+  const reasons={}; state.entries.filter(e=>e.signal==="no").forEach(e=>{const r=/keela/i.test(e.notes)?"Price level-ku keela - reject":"Signal illa - reject";reasons[r]=(reasons[r]||0)+1;});
+  document.getElementById("rejects").innerHTML=Object.entries(reasons).map(([k,v])=>`<p>${esc(k)}: <b>${v}</b></p>`).join("")||"<p>Reject data illa</p>";
+  const tbl=h=>`<table><tr><th>${h}</th><th>Entries</th><th>Closed</th><th>P&L</th></tr>`;
+  document.getElementById("timeAnalysis").innerHTML=tbl("Entry time")+groupStats(e=>(e.entryTime||"—").slice(0,2)+":00")+"</table>";
+  document.getElementById("weekdayAnalysis").innerHTML=tbl("Weekday")+groupStats(e=>new Date(e.date+"T00:00:00").toLocaleDateString("en-IN",{weekday:"long"}))+"</table>";
+  document.getElementById("marketAnalysis").innerHTML=tbl("Market")+groupStats(e=>e.marketCondition)+"</table>";
+  document.getElementById("emotionAnalysis").innerHTML=tbl("Emotion")+groupStats(e=>e.emotion)+"</table>";
+  drawChart();
+  document.getElementById("backtestResults").innerHTML=state.backtests.map(b=>`<div class="entry"><b>${esc(b.instrument)}</b> ${esc(strategyName(b.strategyId))} — trades ${b.trades}, wins ${b.wins}, win rate ${b.winRate}%, net ${money(b.netPnl)}, max drawdown ${money(b.maxDD)}<br><span class="muted">${esc(b.assumption)}</span> <button onclick="deleteBacktest(${b.id})">Delete</button></div>`).join("");
+}
+function drawChart(){
+  const c=document.getElementById("pnlChart"); if(!c) return; const ctx=c.getContext("2d");
+  ctx.clearRect(0,0,c.width,c.height); ctx.strokeStyle="#33508f"; ctx.beginPath(); ctx.moveTo(30,130); ctx.lineTo(c.width-10,130); ctx.stroke();
+  const closed=state.entries.filter(e=>entryPnl(e)!==null); let cum=0,peak=0,maxDD=0;
+  const pts=closed.map(e=>{cum+=entryPnl(e);peak=Math.max(peak,cum);maxDD=Math.max(maxDD,peak-cum);return cum;});
+  document.getElementById("drawdownInfo").textContent=`Peak: ${money(peak)} • Fall from peak: ${money(peak-cum)} • Max drawdown: ${money(maxDD)}`;
+  if(!pts.length){ctx.fillStyle="#9fb3d9";ctx.fillText("Closed paper trade data innum illa",40,120);return;}
+  const max=Math.max(...pts.map(Math.abs),10);
+  ctx.strokeStyle="#2dd4bf";ctx.lineWidth=3;ctx.beginPath();
+  pts.forEach((p,i)=>{const x=40+i*(c.width-60)/Math.max(1,pts.length-1),y=130-p/max*105;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
+}
+function renderEntries(){
+  document.getElementById("entryList").innerHTML=[...state.entries].reverse().map(e=>{const p=entryPnl(e);return `
+  <div class="entry"><b>${e.date} ${esc(e.instrument)}</b> <span class="badge">${esc(strategyName(e.strategyId))}</span><span class="badge">${e.kind}</span><span class="badge">Signal ${e.signal}</span>
+  <p>Price check: ${e.priceAtCheck??"—"} • Entry: ${e.entryPrice??"—"} ${e.entryTime||""} • Exit: ${e.exitPrice??"—"} ${e.exitTime||""} ${esc(e.exitReason)} • SL ${e.stopLoss??"—"} • Target ${e.target??"—"} • Qty ${e.qty??"—"} • Score ${e.score??"—"}/6</p>
+  <p>${esc(e.marketCondition)} • ${esc(e.emotion)} • Rule: ${e.ruleFollowed?"Yes":"No"} ${p!==null?`• <b class="${p>=0?"pos":"neg"}">Paper P&L ${money(p)}</b>`:""}</p>
+  <p class="muted">${esc(e.notes)}</p>
+  <button onclick="editEntry(${e.id})">Exit / lesson edit</button> <button onclick="deleteEntry(${e.id})">Delete</button></div>`}).join("");
+}
+function renderTemplates(){
+  document.getElementById("templates").innerHTML=state.templates.map(t=>`<div class="strategy"><h3>${esc(t.name)}</h3><p class="muted">${esc(t.type)} • ${esc(t.instruments)} • ${esc(t.timeframe)} • ${t.targetR}R</p><p><b>Best:</b> ${esc(t.bestFor)}<br><b>Avoid:</b> ${esc(t.avoidWhen)}</p><p><b>Entry:</b> ${esc(t.entryRule)}</p><p><b>Exit:</b> ${esc(t.exitRule)}</p><button class="primary" onclick="installTemplate('${t.id}')">Install pannu</button></div>`).join("");
+}
+function renderShots(){
+  document.getElementById("screenshots").innerHTML=state.screenshots.map(s=>`<div class="entry"><img src="${s.dataUrl}" alt="chart screenshot"><p>${esc(s.lesson)}</p><p class="muted">${esc(s.date)}</p><button onclick="deleteShot(${s.id})">Delete</button></div>`).join("")||"<p class='muted'>Screenshot innum illa</p>";
+}
+function renderChat(){
+  document.getElementById("chatBox").innerHTML=state.chat.map(m=>`<div class="msg ${m.role}">${esc(m.text)}</div>`).join("")||"<p class='muted'>Kelvi kelu. Example: V2 eppadi irukku?</p>";
+}
+function renderReplay(){
+  const id=document.getElementById("replaySelect")?.value; const e=state.entries.find(x=>x.id==id);
+  const out=document.getElementById("replayOut"); if(!out) return;
+  if(!e){out.textContent="Replay panna entry illa";return;}
+  const mistakes=[]; if(!e.ruleFollowed)mistakes.push("Rule follow pannala"); if(e.kind==="trade"&&!e.stopLoss)mistakes.push("Stop loss podala"); if(e.score!=null&&e.score<5&&e.kind==="trade")mistakes.push("Score 5-ku keela entry"); if(!mistakes.length)mistakes.push("Periya mistake theriyala");
+  out.textContent=`${e.date} ${e.instrument} — ${strategyName(e.strategyId)}\nSignal ${e.signal}, score ${e.score??"—"}/6, price ${e.priceAtCheck??"—"}\nEntry ${e.entryPrice??"—"} → Exit ${e.exitPrice??"—"} (${e.exitReason||"—"})\nPaper P&L: ${entryPnl(e)!==null?money(entryPnl(e)):"closed trade illa"}\nMistake check: ${mistakes.join(", ")}\nLesson: ${e.notes}`;
+}
+
+window.setStatus=async(id,v)=>{state.strategies.find(s=>s.id==id).status=v;await saveState();};
+window.cloneStrategy=async id=>{const s=state.strategies.find(x=>x.id==id);const c=structuredClone(s);c.id=Date.now();c.parentId=id;c.version=s.version+"-update";c.status="testing";state.strategies.push(c);await saveState();};
+window.deleteStrategy=async id=>{if(!confirm("Strategy + entries delete pannava?"))return;state.strategies=state.strategies.filter(s=>s.id!=id);state.entries=state.entries.filter(e=>e.strategyId!=id);await saveState();};
+window.editStrategy=async id=>{const s=state.strategies.find(x=>x.id==id);const entry=prompt("Entry rule",s.entryRule);if(entry===null)return;const exit=prompt("Exit rule",s.exitRule);if(exit===null)return;const notes=prompt("Notes",s.notes);s.entryRule=entry;s.exitRule=exit;if(notes!==null)s.notes=notes;await saveState();};
+window.installTemplate=async tid=>{const t=state.templates.find(x=>x.id===tid);state.strategies.push({id:Date.now(),name:t.name,version:"V1",type:t.type,instruments:t.instruments,timeframe:t.timeframe,capital:1500,maxRisk:30,targetR:t.targetR,maxQty:"Max position Rs 900, oru naal 1 trade",testGoalDays:40,status:"testing",source:"template",parentId:null,entryRule:t.entryRule,exitRule:t.exitRule,notes:`Best: ${t.bestFor}. Avoid: ${t.avoidWhen}`});await saveState();alert("Template install aachu");};
+window.deleteEntry=async id=>{if(confirm("Entry delete pannava?")){state.entries=state.entries.filter(e=>e.id!=id);await saveState();}};
+window.editEntry=async id=>{const e=state.entries.find(x=>x.id==id);const exit=prompt("Exit price",e.exitPrice??"");if(exit===null)return;const reason=prompt("Exit reason",e.exitReason||"");const lesson=prompt("Lesson / notes",e.notes||"");e.exitPrice=exit===""?null:parseFloat(exit);e.exitReason=reason||"";if(lesson!==null)e.notes=lesson;if(e.exitPrice!=null)e.kind="trade";await saveState();};
+window.deleteBacktest=async id=>{state.backtests=state.backtests.filter(b=>b.id!=id);await saveState();};
+window.deleteShot=async id=>{state.screenshots=state.screenshots.filter(s=>s.id!=id);await saveState();};
+
+document.getElementById("entryForm").onsubmit=async ev=>{
+  ev.preventDefault();
+  state.entries.push({id:Date.now(),strategyId:+document.getElementById("eStrategy").value,date:document.getElementById("eDate").value,
+    instrument:document.getElementById("eInstrument").value,kind:document.getElementById("eKind").value,signal:document.getElementById("eSignal").value,
+    score:num("eScore"),priceAtCheck:num("ePrice"),entryPrice:num("eEntry"),entryTime:document.getElementById("eEntryTime").value,
+    exitPrice:num("eExit"),exitTime:document.getElementById("eExitTime").value,exitReason:document.getElementById("eExitReason").value,
+    stopLoss:num("eStop"),target:num("eTarget"),qty:num("eQty"),charges:num("eCharges")||0,marketCondition:document.getElementById("eMarket").value,
+    emotion:document.getElementById("eEmotion").value,ruleFollowed:document.getElementById("eRule").value==="true",notes:document.getElementById("eNotes").value});
+  await saveState(); ev.target.reset(); document.getElementById("eDate").value=new Date().toISOString().slice(0,10);
+};
+document.getElementById("strategyForm").onsubmit=async ev=>{
+  ev.preventDefault();
+  state.strategies.push({id:Date.now(),name:document.getElementById("sName").value,version:document.getElementById("sVersion").value,
+    type:document.getElementById("sType").value,instruments:document.getElementById("sInstruments").value,timeframe:document.getElementById("sTimeframe").value,
+    capital:num("sCapital")||1500,maxRisk:num("sMaxRisk")||30,targetR:num("sTargetR")||2,maxQty:document.getElementById("sMaxQty").value,
+    testGoalDays:num("sGoal")||40,status:"testing",source:"mine",parentId:null,entryRule:document.getElementById("sEntry").value,
+    exitRule:document.getElementById("sExit").value,notes:document.getElementById("sNotes").value});
+  await saveState(); ev.target.reset(); alert("Strategy install aachu");
+};
+window.addScreenshot=async()=>{
+  const f=document.getElementById("shotFile").files[0]; if(!f){alert("Screenshot select pannu");return;}
+  if(f.size>1500000){alert("Screenshot romba perusu. 1.5 MB-ku keela use pannu.");return;}
+  const reader=new FileReader(); reader.onload=async()=>{state.screenshots.push({id:Date.now(),date:new Date().toISOString().slice(0,10),lesson:document.getElementById("shotLesson").value,dataUrl:reader.result});await saveState();}; reader.readAsDataURL(f);
+};
+window.runBacktest=async()=>{
+  const lines=document.getElementById("btCsv").value.trim().split(/\n+/).map(l=>l.split(",").map(x=>x.trim())).filter(a=>a.length>=5&&!isNaN(parseFloat(a[1])));
+  if(lines.length<3){alert("Minimum 3 day OHLC podu");return;}
+  const rows=lines.map(a=>({date:a[0],open:+a[1],high:+a[2],low:+a[3],close:+a[4]}));
+  let trades=0,wins=0,net=0,cum=0,peak=0,maxDD=0;
+  for(let i=1;i<rows.length;i++){
+    if(rows[i].high>rows[i-1].high){
+      const entry=rows[i].open, stop=rows[i-1].low, risk=entry-stop; if(risk<=0) continue;
+      const target=entry+2*risk; let exit=rows[i].close;
+      if(rows[i].low<=stop) exit=stop; else if(rows[i].high>=target) exit=target;
+      const qty=Math.max(1,Math.min(3,Math.floor(30/risk))); const pnl=(exit-entry)*qty;
+      trades++; if(pnl>0)wins++; net+=pnl; cum+=pnl; peak=Math.max(peak,cum); maxDD=Math.max(maxDD,peak-cum);
+    }
+  }
+  state.backtests.unshift({id:Date.now(),strategyId:+document.getElementById("btStrategy").value,instrument:document.getElementById("btInstrument").value,
+    trades,wins,winRate:trades?Math.round(wins/trades*100):0,netPnl:net,maxDD,
+    assumption:"Daily candle assumption: previous day high break, next open entry, previous low stop, 2R target. Intraday order exact theriyaadhu."});
+  await saveState();
+};
+window.weeklyReview=async()=>{
+  const lines=state.strategies.map(s=>{const st=statsFor(s.id);return `${s.name} ${s.version}: closed ${st.closed}, win rate ${st.winRate??"data illa"}%, net ${money(st.netPnl)}, health ${st.health}, verdict ${st.verdict}.`;});
+  const text="Weekly AI Review\n"+lines.join("\n")+"\nData 10 closed trades-ku keela irundha final decision edukkaadha. Rule maatha munnadi Ajai approval venum.";
+  document.getElementById("weeklyReviewOut").textContent=text;
+  state.chat.push({role:"bot",text}); await saveState();
+};
+window.exportExcel=()=>{
+  const rows=[["Date","Strategy","Instrument","Kind","Signal","Score","Price","Entry","Exit","SL","Target","Qty","Paper P&L","Market","Emotion","Rule","Notes"],
+    ...state.entries.map(e=>[e.date,strategyName(e.strategyId),e.instrument,e.kind,e.signal,e.score,e.priceAtCheck,e.entryPrice,e.exitPrice,e.stopLoss,e.target,e.qty,entryPnl(e),e.marketCondition,e.emotion,e.ruleFollowed,e.notes])];
+  const csv=rows.map(r=>r.map(x=>`"${String(x??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  download(new Blob(["\ufeff"+csv],{type:"application/vnd.ms-excel"}),"algo-test-log.xls");
+};
+window.exportJson=()=>download(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),"algo-platform-backup.json");
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);}
+
+window.askBot=async()=>{
+  const input=document.getElementById("chatInput"); const q=input.value.trim(); if(!q)return; input.value="";
+  state.chat.push({role:"user",text:q});
+  if(document.getElementById("botMode").value==="muse"){
+    state.museQueue.push({id:Date.now(),question:q,status:"waiting",askedAt:new Date().toISOString()});
+    state.chat.push({role:"bot",text:"Kelvi Muse live-connect queue-la sync aachu. Muse paathu answer save panna inga varum. Fast answer venum-na Fast AI Bot mode use pannu."});
+  }else{
+    const lines=state.strategies.map(s=>{const st=statsFor(s.id);return `${s.name} ${s.version}: ${st.closed} closed trades, net ${money(st.netPnl)}, health ${st.health}, ${st.verdict}.`;});
+    state.chat.push({role:"bot",text:lines.join("\n")+"\nIppo data podhaadhu, strategy nalladhu kettadhunu final-aa solla mudiyaadhu. 40 trading days test continue pannu. Paper trade mattum."});
+  }
+  await saveState();
+};
+window.clearChat=async()=>{state.chat=[];await saveState();};
+
+// ---- Supabase sync: Postgres app_state + Auth + Realtime ----
+async function initSync(){
+  const box=document.getElementById("syncBox");
+  const cfg=window.ALGO_CONFIG||{};
+  if(!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){
+    box.innerHTML=`<b>Local mode</b><br><span id="syncStatus">Supabase connect pannina ella device-layum sync aagum</span>`;
+    return;
+  }
+  supabaseClient=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
+  const {data}=await supabaseClient.auth.getSession(); currentUser=data.session?.user||null;
+  renderAuth();
+  supabaseClient.auth.onAuthStateChange(async(_e,session)=>{currentUser=session?.user||null;renderAuth();if(currentUser)await pullRemote();});
+  if(currentUser) await pullRemote();
+}
+function renderAuth(){
+  const box=document.getElementById("syncBox");
+  if(currentUser){
+    box.innerHTML=`<b>${esc(currentUser.email)}</b><br><span id="syncStatus">Supabase connected</span> <button onclick="signOut()">Logout</button>`;
+  }else{
+    box.innerHTML=`<input id="authEmail" type="email" placeholder="Email"><input id="authPass" type="password" placeholder="Password">
+      <button onclick="signIn()">Login</button><button onclick="signUp()">Account create</button><br><span id="syncStatus">Login panna sync aagum</span>`;
+  }
+}
+window.signIn=async()=>{const {error}=await supabaseClient.auth.signInWithPassword({email:document.getElementById("authEmail").value,password:document.getElementById("authPass").value});if(error)alert(error.message);};
+window.signUp=async()=>{const {error}=await supabaseClient.auth.signUp({email:document.getElementById("authEmail").value,password:document.getElementById("authPass").value});alert(error?error.message:"Account create aachu. Email confirm panna sollina confirm pannitu login pannu.");};
+window.signOut=async()=>{await supabaseClient.auth.signOut();};
+async function pullRemote(){
+  const {data,error}=await supabaseClient.from("app_state").select("state").eq("user_id",currentUser.id).maybeSingle();
+  if(error){setSync("Sync error: "+error.message);return;}
+  if(data?.state){applyingRemote=true;state=data.state;saveLocal();renderAll();applyingRemote=false;setSync("Supabase data load aachu ✓");}
+  else await saveState();
+  supabaseClient.channel("app_state_"+currentUser.id)
+    .on("postgres_changes",{event:"*",schema:"public",table:"app_state",filter:"user_id=eq."+currentUser.id},payload=>{
+      if(payload.new?.state){applyingRemote=true;state=payload.new.state;saveLocal();renderAll();applyingRemote=false;setSync("Vera device update vandhuruchu ✓");}
+    }).subscribe();
+}
+
+document.getElementById("eDate").value=new Date().toISOString().slice(0,10);
+renderChecklist(); renderAll(); initSync();

@@ -1,0 +1,26 @@
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1000px 500px at 85% -10%,#2a1e5c 0,transparent 55%),radial-gradient(800px 420px at -10% 0,#063b3a 0,transparent 50%),#070d1a;color:#f2f6ff}
+header{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:18px 20px;background:#101a30;border-bottom:1px solid #263a63;position:sticky;top:0;z-index:5}
+h1{margin:0;font-size:24px}header p{margin:4px 0 0;color:#a8b8d8}.sync{text-align:right;font-size:13px;color:#a8b8d8}.sync input{margin:2px}
+nav{display:flex;gap:8px;padding:12px 20px;overflow-x:auto;background:#0c1528}
+nav button,.row button,button{background:#182747;color:#f2f6ff;border:1px solid #3b5b9e;border-radius:10px;padding:10px 14px;cursor:pointer;white-space:nowrap}
+nav button.active,button.primary{background:#7c5cff;border-color:#7c5cff;color:white}
+main{padding:20px;max-width:1200px;margin:auto}.tab{display:none}.tab.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.card,.panel,.strategy,.entry{background:#101a30;border:1px solid #263a63;border-radius:14px;padding:16px;margin:12px 0}
+.card b{font-size:24px;display:block}.card span{color:#a8b8d8}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wide{grid-column:1/-1}
+label{display:block;margin:8px 0;color:#d6e2fb}input,select,textarea{width:100%;margin-top:5px;padding:10px;border-radius:9px;border:1px solid #3b5b9e;background:radial-gradient(1000px 500px at 85% -10%,#2a1e5c 0,transparent 55%),radial-gradient(800px 420px at -10% 0,#063b3a 0,transparent 50%),#070d1a;color:#f2f6ff}
+.result{background:#0b2e2a;border:1px solid #159a7c;border-radius:10px;padding:12px;margin-top:12px;white-space:pre-wrap}
+.alert{padding:12px;border-radius:10px;margin:12px 0;background:#0b2e2a;border:1px solid #159a7c}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid #263a63;text-align:left}
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;background:#182747;border:1px solid #3b5b9e;margin:2px}
+.pos{color:#2ee6a8}.neg{color:#ff7a90}.muted{color:#a8b8d8}.row{display:flex;gap:10px;align-items:center;margin:12px 0}.row input{flex:1}
+.chat{min-height:220px;max-height:420px;overflow:auto;background:#070d1a;border:1px solid #263a63;border-radius:12px;padding:12px}
+.msg{margin:10px 0;padding:10px 12px;border-radius:12px;max-width:85%;white-space:pre-wrap}.msg.user{background:#7c5cff;margin-left:auto}.msg.bot{background:#182747}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.shots img{width:100%;border-radius:10px}
+canvas{width:100%;background:#070d1a;border-radius:10px}footer{padding:20px;text-align:center;color:#a8b8d8}
+.check{display:flex;gap:10px;align-items:center;background:#070d1a;padding:10px;border-radius:10px;margin:8px 0}.check input{width:auto}
+@media(max-width:760px){.grid2,.formgrid{grid-template-columns:1fr}header{flex-direction:column;align-items:flex-start}.sync{text-align:left}main{padding:14px}nav{position:fixed;bottom:0;left:0;right:0;z-index:10;border-top:1px solid #3b5b9e}body{padding-bottom:72px}}
+
+/* Palette: deep navy bg, indigo/violet primary, teal-mint profit/success, coral loss/danger, amber warnings via .alert, soft blue-grey text */
+.card b{color:#7dd3fc}.badge{color:#c4b5fd}button.primary{background:linear-gradient(135deg,#7c5cff,#2563eb)}
