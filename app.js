@@ -65,11 +65,69 @@ function statsFor(sid){
     verdict: closed.length<10 ? "Data podhadhu" : (pnls.reduce((a,b)=>a+b,0)>0?"Keep / work aagudhu":"Watch / update pannu")};
 }
 
-document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("#tabs button").forEach(x=>x.classList.remove("active"));
+// ---- Hash routing: separate button -> separate page (#home default) ----
+const ROUTES=["home","dashboard","today","strategies","analysis","log","install","bot"];
+function currentRoute(){
+  const h=(location.hash||"").replace("#","").trim().toLowerCase();
+  return ROUTES.includes(h)?h:"home";
+}
+function showPage(){
+  const route=currentRoute();
   document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
-  b.classList.add("active"); document.getElementById("tab-"+b.dataset.tab).classList.add("active");
-});
+  const page=document.getElementById("tab-"+route);
+  if(page) page.classList.add("active");
+  document.querySelectorAll("#tabs a").forEach(a=>{
+    const on=a.dataset.route===route;
+    a.classList.toggle("active",on);
+    if(on) a.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"});
+  });
+  window.scrollTo({top:0,behavior:"instant"});
+  initReveal(page);
+  if(route==="home") animateCounters();
+  if(route==="analysis") drawChart();
+}
+window.addEventListener("hashchange",showPage);
+
+// ---- Scroll reveal + card glow/tilt (max effect, light weight) ----
+let revealObserver=null;
+function initReveal(scope){
+  const els=(scope||document).querySelectorAll(".reveal:not(.in)");
+  if(!("IntersectionObserver" in window)){els.forEach(el=>el.classList.add("in"));return;}
+  if(!revealObserver){
+    revealObserver=new IntersectionObserver(entries=>{
+      entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in");revealObserver.unobserve(en.target);}});
+    },{threshold:.12});
+  }
+  els.forEach(el=>revealObserver.observe(el));
+}
+function initTilt(){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if(!window.matchMedia("(hover:hover)").matches) return;
+  document.querySelectorAll(".tilt").forEach(card=>{
+    card.addEventListener("pointermove",e=>{
+      const r=card.getBoundingClientRect();
+      const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+      card.style.setProperty("--mx",(x*100)+"%");
+      card.style.setProperty("--my",(y*100)+"%");
+      card.style.transform=`perspective(900px) rotateX(${((0.5-y)*6).toFixed(2)}deg) rotateY(${((x-0.5)*6).toFixed(2)}deg) translateY(-5px)`;
+    });
+    card.addEventListener("pointerleave",()=>{card.style.transform="";});
+  });
+}
+function animateCounters(){
+  document.querySelectorAll("#heroStats [data-count]").forEach(el=>{
+    const target=parseFloat(el.dataset.count)||0;
+    const prefix=el.dataset.prefix||"", suffix=el.dataset.suffix||"";
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=prefix+target+suffix;return;}
+    const start=performance.now(), dur=1100;
+    const tick=now=>{
+      const p=Math.min(1,(now-start)/dur), ease=1-Math.pow(1-p,3);
+      el.textContent=prefix+Math.round(target*ease)+suffix;
+      if(p<1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
 
 const checks = ["Direction confirm (level + Nifty)","Level hold aagudhu","15 min higher high + higher low","5 min candle close + adutha candle hold","Time window 9:45–11:30","Risk-reward minimum 2R"];
 function renderChecklist(){
@@ -103,6 +161,16 @@ function renderAll(){
     ["Booked paper P&L",money(net)],["Testing",state.strategies.filter(s=>s.status==="testing").length]
   ].map(([k,v])=>`<div class="card"><span>${k}</span><b>${v}</b></div>`).join("");
   document.getElementById("alerts").innerHTML = `<div class="alert">Alert onnum illa. Rule follow panni test continue pannu. Paper trade mattum.</div>`;
+  const hero=document.getElementById("heroStats");
+  if(hero){
+    hero.innerHTML=[
+      [state.strategies.length,"Strategies testing","",""],
+      [state.entries.length,"Signal checks","",""],
+      [allClosed.length,"Closed paper trades","",""],
+      [Math.round(net),"Booked paper P&L","₹",""]
+    ].map(([v,k,pre])=>`<div class="hstat"><b data-count="${v}" data-prefix="${pre}">${pre}${v}</b><span>${k}</span></div>`).join("");
+    if(currentRoute()==="home") animateCounters();
+  }
 
   document.getElementById("leaderboard").innerHTML = `<div class="panel"><table><tr><th>Strategy</th><th>Health</th><th>Verdict</th><th>Trades</th><th>Win rate</th><th>Net P&L</th><th>Peak / Fall</th></tr>`+
     state.strategies.map(s=>{const st=statsFor(s.id);return `<tr><td><b>${esc(s.name)} ${esc(s.version)}</b><br><span class="muted">${esc(s.type)}</span></td><td>${st.health}/100</td><td>${st.verdict}</td><td>${st.closed}</td><td>${st.winRate??"—"}${st.winRate!=null?"%":""}</td><td class="${st.netPnl>=0?"pos":"neg"}">${money(st.netPnl)}</td><td>${money(st.peak)} / ${money(st.fall)}</td></tr>`}).join("")+`</table></div>`;
@@ -307,3 +375,4 @@ async function pullRemote(){
 
 document.getElementById("eDate").value=new Date().toISOString().slice(0,10);
 renderChecklist(); renderAll(); initSync();
+initTilt(); showPage();

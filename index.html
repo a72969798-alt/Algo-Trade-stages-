@@ -3,40 +3,119 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Algo Strategy Test Platform</title>
+<title>Algo Strategy Test Platform — Paper Trade Lab</title>
+<meta name="description" content="Ajai Algo Strategy Test Platform. Paper trade mattum. Strategy test, analysis, AI bot — ella device-layum.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 </head>
 <body>
-<header>
-  <div>
-    <h1>Algo Strategy Test Platform</h1>
-    <p>Paper trade mattum. Live order illa. Ella device-layum same data.</p>
-  </div>
+<div class="aurora" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="grid-overlay"></span></div>
+
+<header class="topbar">
+  <a class="logo" href="#home" aria-label="Home">
+    <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 17l5-6 4 3 6-8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 6h3v3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="logo-text">ALGO<b>LAB</b><small>Strategy Test Platform</small></span>
+  </a>
+  <nav id="tabs" aria-label="Main">
+    <a href="#home" data-route="home">Home</a>
+    <a href="#dashboard" data-route="dashboard">Dashboard</a>
+    <a href="#today" data-route="today">Innaiku Check</a>
+    <a href="#strategies" data-route="strategies">Strategies</a>
+    <a href="#analysis" data-route="analysis">Analysis</a>
+    <a href="#log" data-route="log">Test Log</a>
+    <a href="#install" data-route="install">Install</a>
+    <a href="#bot" data-route="bot">AI Bot</a>
+  </nav>
   <div id="syncBox" class="sync"></div>
 </header>
 
-<nav id="tabs">
-  <button data-tab="dashboard" class="active">Dashboard</button>
-  <button data-tab="today">Innaiku Check</button>
-  <button data-tab="strategies">Strategies</button>
-  <button data-tab="analysis">Analysis</button>
-  <button data-tab="log">Test Log</button>
-  <button data-tab="install">Install</button>
-  <button data-tab="bot">AI Bot</button>
-</nav>
-
 <main>
-<section id="tab-dashboard" class="tab active">
+<!-- ============ LANDING / HOME PAGE ============ -->
+<section id="tab-home" class="tab page active">
+  <div class="hero">
+    <div class="hero-copy reveal">
+      <span class="pill"><span class="dot"></span> PAPER TRADE LAB • LIVE ORDER ILLA</span>
+      <h1>Strategy nalladha?<br><span class="grad">Data sollattum.</span></h1>
+      <p class="hero-sub">V1, V2, pudhu strategy — ellaathayum live market-la paper test panni, edhu work aagudhu, edhu update venum, edhu remove pannanum-nu number vachu mudivu pannu. Emotion illa. Guess illa. <b>Data mattum.</b></p>
+      <div class="hero-cta">
+        <a class="btn primary big" href="#today">Innaiku Check start pannu →</a>
+        <a class="btn ghost big" href="#dashboard">Dashboard paaru</a>
+      </div>
+      <div id="heroStats" class="hero-stats"></div>
+    </div>
+    <div class="hero-visual reveal" aria-hidden="true">
+      <div class="glass-chart tilt">
+        <div class="gc-head"><span>Paper P&amp;L curve</span><span class="badge live">TESTING</span></div>
+        <svg class="chart-svg" viewBox="0 0 520 240" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c5cff"/><stop offset=".55" stop-color="#38bdf8"/><stop offset="1" stop-color="#2ee6a8"/></linearGradient>
+            <linearGradient id="fillGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ee6a8" stop-opacity=".35"/><stop offset="1" stop-color="#2ee6a8" stop-opacity="0"/></linearGradient>
+          </defs>
+          <g class="chart-grid"><path d="M0 48H520M0 96H520M0 144H520M0 192H520"/></g>
+          <path class="chart-fill" d="M0 196 C60 188 90 150 140 158 C190 166 220 118 275 124 C330 130 355 78 415 72 C460 68 495 40 520 30 L520 240 L0 240 Z" fill="url(#fillGrad)"/>
+          <path class="chart-line" d="M0 196 C60 188 90 150 140 158 C190 166 220 118 275 124 C330 130 355 78 415 72 C460 68 495 40 520 30" fill="none" stroke="url(#lineGrad)" stroke-width="4" stroke-linecap="round"/>
+          <circle class="chart-dot" cx="415" cy="72" r="6"/><circle class="chart-dot end" cx="520" cy="30" r="7"/>
+        </svg>
+        <div class="gc-foot"><span>NIFTYBEES</span><span>GOLDBEES</span><span>40 days test</span><span class="pos">Rule first ✓</span></div>
+      </div>
+      <div class="float-chip fc1">Score <b>5/6</b> dhaan entry</div>
+      <div class="float-chip fc2">Max risk <b>₹30</b> / trade</div>
+      <div class="float-chip fc3">Kill switch <b>ON</b> guard</div>
+    </div>
+  </div>
+
+  <h2 class="section-title reveal">Oru button. <span class="grad">Oru separate page.</span></h2>
+  <p class="section-sub reveal">Ovvoru velai-kkum thani page. Tap pannu, direct-aa andha page open aagum.</p>
+  <div class="feature-grid">
+    <a class="feature tilt reveal" href="#dashboard"><span class="f-icon violet">▦</span><h3>Dashboard</h3><p>Leaderboard, health score, booked paper P&amp;L, peak / fall — ellaam oru paarvai-la.</p><span class="f-go">Open pannu →</span></a>
+    <a class="feature tilt reveal" href="#today"><span class="f-icon teal">✓</span><h3>Innaiku Check</h3><p>6-point checklist, risk calculator, kill switch, time suggestion. Score 5-ku keela NO TRADE.</p><span class="f-go">Check pannu →</span></a>
+    <a class="feature tilt reveal" href="#strategies"><span class="f-icon sky">♟</span><h3>Strategies</h3><p>V1, V2 rules, clone pudhu version, status keep / watch / update / stop.</p><span class="f-go">Paaru →</span></a>
+    <a class="feature tilt reveal" href="#analysis"><span class="f-icon amber">◈</span><h3>Analysis</h3><p>P&amp;L + drawdown chart, signal funnel, time / weekday / market analysis, backtest, replay.</p><span class="f-go">Analyse pannu →</span></a>
+    <a class="feature tilt reveal" href="#log"><span class="f-icon coral">✎</span><h3>Test Log</h3><p>Signal check + paper trade log, Excel export, screenshot journal, lesson note.</p><span class="f-go">Log podu →</span></a>
+    <a class="feature tilt reveal" href="#install"><span class="f-icon violet">＋</span><h3>Install Strategy</h3><p>Ready templates illa un sondha custom strategy — install panni test start pannu.</p><span class="f-go">Install pannu →</span></a>
+    <a class="feature tilt reveal wide-card" href="#bot"><span class="f-icon teal">✦</span><h3>AI Bot</h3><p>Tanglish-la kelvi kelu. Fast bot website data vachu answer pannum, Muse live-connect mode-um irukku.</p><span class="f-go">Kelvi kelu →</span></a>
+  </div>
+
+  <div class="how reveal">
+    <h2 class="section-title">Eppadi work aagudhu?</h2>
+    <div class="steps">
+      <div class="step"><span>1</span><h3>Strategy install</h3><p>Rule clear-aa ezhudhu — entry, stop loss, target, time, risk.</p></div>
+      <div class="step"><span>2</span><h3>Daily paper test</h3><p>9:45 AM check, score 5/6 illa 6/6 vandha dhaan paper entry.</p></div>
+      <div class="step"><span>3</span><h3>Log + analysis</h3><p>Ovvoru signal-um log aagum. Reject reason-um theriyum.</p></div>
+      <div class="step"><span>4</span><h3>40 days mudivu</h3><p>Data paathu keep / watch / update / remove. Adhukku munnadi final solla koodadhu.</p></div>
+    </div>
+  </div>
+
+  <div class="rules-strip reveal">
+    <div><b>₹1,500</b><span>Paper capital</span></div>
+    <div><b>₹30</b><span>Max risk / trade</span></div>
+    <div><b>1</b><span>Trade / day</span></div>
+    <div><b>2R</b><span>V2 target</span></div>
+    <div><b>40</b><span>Trading days test</span></div>
+  </div>
+
+  <div class="cta-band reveal">
+    <h2>Innaiku market enna solludhu?</h2>
+    <p>Level, price, score — 1 minute check. Confirm aana paper plan, illana NO TRADE. Avlo dhaan.</p>
+    <a class="btn primary big" href="#today">Innaiku Check open pannu →</a>
+  </div>
+</section>
+
+<!-- ============ DASHBOARD PAGE ============ -->
+<section id="tab-dashboard" class="tab page">
+  <div class="page-head reveal"><span class="pill">DASHBOARD</span><h2>Strategy <span class="grad">Leaderboard</span></h2><p>Edhu munnala, edhu pinnadi — number sollum.</p></div>
   <div id="summaryCards" class="cards"></div>
   <div id="alerts"></div>
-  <h2>Strategy Leaderboard</h2>
   <div id="leaderboard"></div>
 </section>
 
-<section id="tab-today" class="tab">
-  <h2>Innaiku Check</h2>
+<!-- ============ INNAIKU CHECK PAGE ============ -->
+<section id="tab-today" class="tab page">
+  <div class="page-head reveal"><span class="pill">INNAIKU CHECK</span><h2>Entry-ku munnadi <span class="grad">6-point check</span></h2><p>Score 5 illa 6 vandha dhaan paper entry plan. Illana NO TRADE.</p></div>
   <div class="grid2">
     <div class="panel">
       <label>Instrument <select id="chkInstrument"><option>NIFTYBEES</option><option>GOLDBEES</option></select></label>
@@ -67,13 +146,15 @@
   </div>
 </section>
 
-<section id="tab-strategies" class="tab">
-  <h2>Strategies</h2>
+<!-- ============ STRATEGIES PAGE ============ -->
+<section id="tab-strategies" class="tab page">
+  <div class="page-head reveal"><span class="pill">STRATEGIES</span><h2>Test-la irukura <span class="grad">strategies</span></h2><p>Ovvoru strategy-um separate-aa test. Data dhaan judge.</p></div>
   <div id="strategyCards"></div>
 </section>
 
-<section id="tab-analysis" class="tab">
-  <h2>Analysis</h2>
+<!-- ============ ANALYSIS PAGE ============ -->
+<section id="tab-analysis" class="tab page">
+  <div class="page-head reveal"><span class="pill">ANALYSIS</span><h2>Data enna <span class="grad">solludhu?</span></h2><p>Drawdown, funnel, time, market condition — ella angle-layum paaru.</p></div>
   <div class="grid2">
     <div class="panel"><h3>Cumulative P&amp;L + Drawdown</h3><canvas id="pnlChart" width="640" height="260"></canvas><div id="drawdownInfo"></div></div>
     <div class="panel"><h3>Signal Funnel</h3><div id="funnel"></div><h3>Reject Reasons</h3><div id="rejects"></div></div>
@@ -102,8 +183,9 @@
   </div>
 </section>
 
-<section id="tab-log" class="tab">
-  <h2>Test Log</h2>
+<!-- ============ TEST LOG PAGE ============ -->
+<section id="tab-log" class="tab page">
+  <div class="page-head reveal"><span class="pill">TEST LOG</span><h2>Ovvoru check-um <span class="grad">record aagum</span></h2><p>Signal yes / no, paper entry, exit, lesson — ellaame inga.</p></div>
   <form id="entryForm" class="panel formgrid">
     <label>Strategy <select id="eStrategy"></select></label>
     <label>Date <input id="eDate" type="date" required></label>
@@ -141,9 +223,10 @@
   </div>
 </section>
 
-<section id="tab-install" class="tab">
-  <h2>Install Strategy</h2>
-  <h3>Ready Templates</h3>
+<!-- ============ INSTALL PAGE ============ -->
+<section id="tab-install" class="tab page">
+  <div class="page-head reveal"><span class="pill">INSTALL</span><h2>Pudhu strategy <span class="grad">install pannu</span></h2><p>Ready template illa un sondha rule — test start panna ready.</p></div>
+  <h3 class="sub-head">Ready Templates</h3>
   <div id="templates"></div>
   <form id="strategyForm" class="panel formgrid">
     <h3 class="wide">Pudhu Custom Strategy</h3>
@@ -164,8 +247,9 @@
   </form>
 </section>
 
-<section id="tab-bot" class="tab">
-  <h2>AI Bot</h2>
+<!-- ============ AI BOT PAGE ============ -->
+<section id="tab-bot" class="tab page">
+  <div class="page-head reveal"><span class="pill">AI BOT</span><h2>Tanglish-la <span class="grad">kelvi kelu</span></h2><p>Strategy eppadi irukku, adutha step enna — data vachu answer.</p></div>
   <div class="panel">
     <label>Mode
       <select id="botMode">
@@ -184,7 +268,10 @@
 </section>
 </main>
 
-<footer>Paper trading only. Idhu live order podaathu. Broker password, OTP, PIN, API secret inga podaatha.</footer>
+<footer>
+  <div class="foot-logo">ALGO<b>LAB</b></div>
+  <p>Paper trading only. Idhu live order podaathu. Profit guarantee illa — data dhaan mudivu.<br>Broker password, OTP, PIN, API secret inga podaatha.</p>
+</footer>
 <script src="app.js"></script>
 </body>
 </html>
