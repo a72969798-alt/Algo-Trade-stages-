@@ -350,3 +350,42 @@ nav#tabs a.active::after{content:"";position:absolute;right:14px;width:8px;heigh
 @media(prefers-reduced-motion:reduce){
   .sidebar::before,.grad,.btn.primary,.chat-head,.send-btn{animation:none}
 }
+
+/* ---- V4 crystal glass buttons (Ajai request 27 Dec) ---- */
+nav#tabs a{
+  background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 45%,color-mix(in srgb,var(--acc) 18%,transparent));
+  border:1px solid rgba(255,255,255,.35);
+  backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -12px 24px rgba(255,255,255,.06),0 10px 28px rgba(0,0,0,.35);
+  overflow:hidden;
+}
+nav#tabs a::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 48%,transparent 62%);
+  transform:translateX(-130%);transition:transform .7s ease;
+}
+/* click panna munnadiye (hover / touch press) crystal shine + glow varum */
+nav#tabs a:hover,nav#tabs a:focus-visible,nav#tabs a:active{
+  transform:none;
+  color:#fff;
+  border-color:rgba(255,255,255,.75);
+  background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.08) 45%,color-mix(in srgb,var(--acc) 38%,transparent));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -12px 24px rgba(255,255,255,.1),0 0 0 1px color-mix(in srgb,var(--acc) 65%,transparent),0 14px 36px color-mix(in srgb,var(--acc) 55%,transparent);
+}
+nav#tabs a:hover::before,nav#tabs a:focus-visible::before,nav#tabs a:active::before{transform:translateX(130%)}
+nav#tabs a:hover .nav-ic{transform:scale(1.08)}
+/* click panna button parakka / jump aaga koodadhu — active-um adhe edathula crystal glass */
+nav#tabs a.active{
+  transform:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.32),color-mix(in srgb,var(--acc) 55%,transparent) 55%,color-mix(in srgb,var(--acc2) 60%,transparent));
+  border-color:rgba(255,255,255,.85);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -14px 28px rgba(255,255,255,.12),0 0 0 1px color-mix(in srgb,var(--acc) 75%,transparent),0 16px 40px color-mix(in srgb,var(--acc) 60%,transparent);
+}
+.btn,.btn.primary,button.primary,.chip,.send-btn{
+  backdrop-filter:blur(16px) saturate(160%);
+  -webkit-backdrop-filter:blur(16px) saturate(160%);
+  border:1px solid rgba(255,255,255,.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 12px 32px rgba(0,0,0,.35);
+}
+@media(prefers-reduced-motion:reduce){nav#tabs a::before{transition:none}}
