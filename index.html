@@ -13,26 +13,30 @@
 <script src="config.js"></script>
 </head>
 <body>
-<div class="aurora" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="grid-overlay"></span></div>
+<div class="aurora" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span><span class="blob b5"></span><span class="grid-overlay"></span></div>
 
-<header class="topbar">
+<aside class="sidebar">
   <a class="logo" href="#home" aria-label="Home">
     <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 17l5-6 4 3 6-8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 6h3v3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     <span class="logo-text">ALGO<b>LAB</b><small>Strategy Test Platform</small></span>
   </a>
   <nav id="tabs" aria-label="Main">
-    <a href="#home" data-route="home">Home</a>
-    <a href="#dashboard" data-route="dashboard">Dashboard</a>
-    <a href="#today" data-route="today">Innaiku Check</a>
-    <a href="#strategies" data-route="strategies">Strategies</a>
-    <a href="#analysis" data-route="analysis">Analysis</a>
-    <a href="#log" data-route="log">Test Log</a>
-    <a href="#install" data-route="install">Install</a>
-    <a href="#bot" data-route="bot">AI Bot</a>
+    <a href="#home" data-route="home"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span><span class="nav-label">Home</span></a>
+    <a href="#dashboard" data-route="dashboard"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span><span class="nav-label">Dashboard</span></a>
+    <a href="#today" data-route="today"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><span class="nav-label">Innaiku Check</span></a>
+    <a href="#strategies" data-route="strategies"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 10l-4 4 1 6-5-2.8L7 20l1-6-4-4 5.5-1.5z"/></svg></span><span class="nav-label">Strategies</span></a>
+    <a href="#analysis" data-route="analysis"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><span class="nav-label">Analysis</span></a>
+    <a href="#log" data-route="log"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span class="nav-label">Test Log</span></a>
+    <a href="#install" data-route="install"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span class="nav-label">Install</span></a>
+    <a href="#bot" data-route="bot"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg></span><span class="nav-label">AI Bot</span></a>
   </nav>
-  <div id="syncBox" class="sync"></div>
-</header>
+  <div class="side-foot">
+    <span class="side-paper"><span class="dot"></span> PAPER TRADE MATTUM</span>
+    <div id="syncBox" class="sync"></div>
+  </div>
+</aside>
 
+<div class="content">
 <main>
 <!-- ============ LANDING / HOME PAGE ============ -->
 <section id="tab-home" class="tab page active">
@@ -250,19 +254,32 @@
 <!-- ============ AI BOT PAGE ============ -->
 <section id="tab-bot" class="tab page">
   <div class="page-head reveal"><span class="pill">AI BOT</span><h2>Tanglish-la <span class="grad">kelvi kelu</span></h2><p>Strategy eppadi irukku, adutha step enna — data vachu answer.</p></div>
-  <div class="panel">
-    <label>Mode
+  <div class="panel chat-shell">
+    <div class="chat-head">
+      <span class="chat-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 8V4M8 4h8"/><circle cx="9" cy="14" r="1" fill="currentColor"/><circle cx="15" cy="14" r="1" fill="currentColor"/></svg></span>
+      <div class="chat-head-text">
+        <b>AlgoLab AI Bot</b>
+        <span><span class="dot"></span> Online • Tanglish-la pesalaam • Paper trade mattum</span>
+      </div>
+      <button class="chat-clear" onclick="clearChat()">Chat clear</button>
+    </div>
+    <label class="chat-mode">Mode
       <select id="botMode">
         <option value="fast">Fast AI Bot (website data vachu answer)</option>
         <option value="muse">Muse live-connect (Muse kitta kelvi queue aagum)</option>
       </select>
     </label>
-    <p class="muted">Muse live mode: kelvi sync aagum. Muse adha paathu answer save panna dhaan answer varum. Website thaniya Muse API key use pannaadhu.</p>
+    <p class="muted chat-note">Muse live mode: kelvi sync aagum. Muse adha paathu answer save panna dhaan answer varum. Website thaniya Muse API key use pannaadhu.</p>
+    <div class="chips" aria-label="Quick questions">
+      <button type="button" class="chip" onclick="quickAsk('V2 eppadi irukku?')">V2 eppadi irukku?</button>
+      <button type="button" class="chip" onclick="quickAsk('Innaiku trade edukkalama?')">Innaiku trade edukkalama?</button>
+      <button type="button" class="chip" onclick="quickAsk('Risk evlo?')">Risk evlo?</button>
+      <button type="button" class="chip" onclick="quickAsk('Weekly review sollu')">Weekly review sollu</button>
+    </div>
     <div id="chatBox" class="chat"></div>
-    <div class="row">
-      <input id="chatInput" placeholder="Tanglish-la kelvi kelu… e.g. V2 eppadi irukku?">
-      <button class="primary" onclick="askBot()">Kelvi kelu</button>
-      <button onclick="clearChat()">Chat clear</button>
+    <div class="chat-input-bar">
+      <input id="chatInput" placeholder="Tanglish-la kelvi kelu… e.g. V2 eppadi irukku?" onkeydown="if(event.key==='Enter')askBot()">
+      <button class="primary send-btn" onclick="askBot()" aria-label="Kelvi kelu">Kelvi kelu <span aria-hidden="true">➤</span></button>
     </div>
   </div>
 </section>
@@ -272,6 +289,7 @@
   <div class="foot-logo">ALGO<b>LAB</b></div>
   <p>Paper trading only. Idhu live order podaathu. Profit guarantee illa — data dhaan mudivu.<br>Broker password, OTP, PIN, API secret inga podaatha.</p>
 </footer>
+</div>
 <script src="app.js"></script>
 </body>
 </html>

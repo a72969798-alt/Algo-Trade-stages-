@@ -243,9 +243,19 @@ function renderTemplates(){
 function renderShots(){
   document.getElementById("screenshots").innerHTML=state.screenshots.map(s=>`<div class="entry"><img src="${s.dataUrl}" alt="chart screenshot"><p>${esc(s.lesson)}</p><p class="muted">${esc(s.date)}</p><button onclick="deleteShot(${s.id})">Delete</button></div>`).join("")||"<p class='muted'>Screenshot innum illa</p>";
 }
+function chatTime(){ return new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}); }
+function scrollChat(){ const box=document.getElementById("chatBox"); if(box) box.scrollTo({top:box.scrollHeight,behavior:"smooth"}); }
 function renderChat(){
-  document.getElementById("chatBox").innerHTML=state.chat.map(m=>`<div class="msg ${m.role}">${esc(m.text)}</div>`).join("")||"<p class='muted'>Kelvi kelu. Example: V2 eppadi irukku?</p>";
+  const box=document.getElementById("chatBox"); if(!box) return;
+  box.innerHTML=state.chat.map(m=>`
+    <div class="msg-row ${m.role}">
+      ${m.role==="bot"?`<span class="msg-avatar bot-av" aria-hidden="true">✦</span>`:""}
+      <div class="msg ${m.role}">${esc(m.text)}${m.time?`<span class="msg-time">${esc(m.time)}</span>`:""}</div>
+      ${m.role==="user"?`<span class="msg-avatar user-av" aria-hidden="true">A</span>`:""}
+    </div>`).join("")||"<div class='chat-empty'><b>Vanakkam Ajai 👋</b><br>Kelvi kelu, illa mela irukura quick chip tap pannu.<br><span class='muted'>Example: V2 eppadi irukku?</span></div>";
+  scrollChat();
 }
+window.quickAsk=q=>{ const input=document.getElementById("chatInput"); input.value=q; window.askBot(); };
 function renderReplay(){
   const id=document.getElementById("replaySelect")?.value; const e=state.entries.find(x=>x.id==id);
   const out=document.getElementById("replayOut"); if(!out) return;
@@ -311,7 +321,7 @@ window.weeklyReview=async()=>{
   const lines=state.strategies.map(s=>{const st=statsFor(s.id);return `${s.name} ${s.version}: closed ${st.closed}, win rate ${st.winRate??"data illa"}%, net ${money(st.netPnl)}, health ${st.health}, verdict ${st.verdict}.`;});
   const text="Weekly AI Review\n"+lines.join("\n")+"\nData 10 closed trades-ku keela irundha final decision edukkaadha. Rule maatha munnadi Ajai approval venum.";
   document.getElementById("weeklyReviewOut").textContent=text;
-  state.chat.push({role:"bot",text}); await saveState();
+  state.chat.push({role:"bot",text,time:chatTime()}); await saveState();
 };
 window.exportExcel=()=>{
   const rows=[["Date","Strategy","Instrument","Kind","Signal","Score","Price","Entry","Exit","SL","Target","Qty","Paper P&L","Market","Emotion","Rule","Notes"],
@@ -324,15 +334,24 @@ function download(blob,name){const a=document.createElement("a");a.href=URL.crea
 
 window.askBot=async()=>{
   const input=document.getElementById("chatInput"); const q=input.value.trim(); if(!q)return; input.value="";
-  state.chat.push({role:"user",text:q});
+  state.chat.push({role:"user",text:q,time:chatTime()});
+  saveLocal(); renderChat();
+  // Typing indicator (visual mattum, answer ready aana remove aagum)
+  const box=document.getElementById("chatBox");
+  const typing=document.createElement("div");
+  typing.className="msg-row bot typing-row";
+  typing.innerHTML=`<span class="msg-avatar bot-av" aria-hidden="true">✦</span><div class="msg bot typing"><span></span><span></span><span></span></div>`;
+  box.appendChild(typing); scrollChat();
+  await new Promise(r=>setTimeout(r,window.matchMedia("(prefers-reduced-motion: reduce)").matches?60:750));
+  typing.remove();
   if(document.getElementById("botMode").value==="muse"){
     state.museQueue.push({id:Date.now(),question:q,status:"waiting",askedAt:new Date().toISOString()});
-    state.chat.push({role:"bot",text:"Kelvi Muse live-connect queue-la sync aachu. Muse paathu answer save panna inga varum. Fast answer venum-na Fast AI Bot mode use pannu."});
+    state.chat.push({role:"bot",text:"Kelvi Muse live-connect queue-la sync aachu. Muse paathu answer save panna inga varum. Fast answer venum-na Fast AI Bot mode use pannu.",time:chatTime()});
   }else{
     const lines=state.strategies.map(s=>{const st=statsFor(s.id);return `${s.name} ${s.version}: ${st.closed} closed trades, net ${money(st.netPnl)}, health ${st.health}, ${st.verdict}.`;});
-    state.chat.push({role:"bot",text:lines.join("\n")+"\nIppo data podhaadhu, strategy nalladhu kettadhunu final-aa solla mudiyaadhu. 40 trading days test continue pannu. Paper trade mattum."});
+    state.chat.push({role:"bot",text:lines.join("\n")+"\nIppo data podhaadhu, strategy nalladhu kettadhunu final-aa solla mudiyaadhu. 40 trading days test continue pannu. Paper trade mattum.",time:chatTime()});
   }
-  await saveState();
+  await saveState(); scrollChat();
 };
 window.clearChat=async()=>{state.chat=[];await saveState();};
 
