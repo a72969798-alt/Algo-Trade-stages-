@@ -1,13 +1,13 @@
 const seed = {
   strategies: [
-    {id:1,name:"Ajai Algo",version:"V1",type:"ETF Confirmation Swing",instruments:"NIFTYBEES / GOLDBEES",timeframe:"Daily check 9:45 AM apram",capital:1500,maxRisk:30,targetR:1.5,maxQty:"Max position Rs 900, oru naal 1 paper trade, 1 instrument",testGoalDays:40,status:"testing",source:"mine",parentId:null,
+    {id:1,name:"Ajai Algo",version:"V1",type:"ETF Confirmation Swing",instruments:"NIFTYBEES / GOLDBEES",timeframe:"Daily check 9:45 AM apram",capital:50000,maxRisk:1000,targetR:1.5,maxQty:"Max position Rs 30,000, qty risk-based, oru naal 1 paper trade, 1 instrument",testGoalDays:40,status:"testing",source:"mine",parentId:null,
      entryRule:"NIFTYBEES level-ku mela hold + Nifty confirm, illa GOLDBEES level-ku mela hold. Rendume confirm aanaalum onnu dhaan choose pannanum. Entry-ku munnadi stop loss, target, qty, risk ezhudhanum. Level-ku keela irundha NO TRADE.",
      exitRule:"Target minimum 1.5R. Stop loss illa target, edhu first varudho adhu exit. Naduvula emotion-la rule maatha koodadhu. Loss apram revenge trade venaam.",
      notes:"First 40 trading days rules maatha koodadhu. Apram data paathu keep / watch / remove decision."},
-    {id:2,name:"Ajai Algo",version:"V2",type:"3 Filter Confirmation",instruments:"NIFTYBEES / GOLDBEES",timeframe:"15 min structure + 5 min trigger, entry 9:45-11:30 AM",capital:1500,maxRisk:30,targetR:2,maxQty:"NIFTYBEES max 3, GOLDBEES max 5, max position Rs 900, oru naal 1 trade",testGoalDays:40,status:"testing",source:"mine",parentId:null,
+    {id:2,name:"Ajai Algo",version:"V2",type:"3 Filter Confirmation",instruments:"NIFTYBEES / GOLDBEES",timeframe:"15 min structure + 5 min trigger, entry 9:45-11:30 AM",capital:50000,maxRisk:1000,targetR:2,maxQty:"Qty risk-based, max position Rs 30,000, oru naal 1 trade",testGoalDays:40,status:"testing",source:"mine",parentId:null,
      entryRule:"Filter 1 Direction: level-ku mela price + Nifty confirm. Filter 2: 15 min higher high + higher low, level hold; 30 nimishathula level 2 time cross panna sideways chop, no trade. Filter 3: 5 min candle level-ku mela close, adutha candle hold; chase panna koodadhu, retest varattum. Score 6-la 5 illa 6 vandha dhaan paper entry (direction, level hold, 15m structure, 5m trigger, time, 2R).",
-     exitRule:"Stop loss breakout candle low-ku keela illa level-ku keela chinna buffer. Target 2R. 1R profit vandha SL entry price-ku maathu (breakeven). Exit: target / SL / 3:15 PM. Kill switch: 2 naal continuous SL-na adutha naal observation mattum; week loss Rs 90-na andha week stop.",
-     notes:"28 Dec 2026 restart: pazhaya fixed levels stale, ini daily level = previous trading day high. 28 Dec levels: NIFTYBEES 291.98, Nifty 25,496, GOLDBEES 103.25, no-chase NIFTYBEES 292.85 / GOLDBEES 103.56. Filters, score, 2R, Rs 30 risk ellaame same. V1-um V2-um separate-aa test pannanum."}
+     exitRule:"Stop loss breakout candle low-ku keela illa level-ku keela chinna buffer. Target 2R. 1R profit vandha SL entry price-ku maathu (breakeven). Exit: target / SL / 3:15 PM. Kill switch: 2 naal continuous SL-na adutha naal observation mattum; week loss Rs 3,000-na andha week stop.",
+     notes:"28 Dec 2026 restart: pazhaya fixed levels stale, ini daily level = previous trading day high. 28 Dec levels: NIFTYBEES 291.98, Nifty 25,496, GOLDBEES 103.25, no-chase NIFTYBEES 292.85 / GOLDBEES 103.56. Filters, score, 2R same; 29 Dec 2026-la irundhu paper capital Rs 50,000, max risk Rs 1,000. V1-um V2-um separate-aa test pannanum."}
   ],
   entries: [
     {id:1,strategyId:1,date:"2026-12-18",instrument:"NIFTYBEES",kind:"signal",signal:"no",score:null,priceAtCheck:292.62,entryPrice:null,entryTime:"08:28",exitPrice:null,exitTime:"",exitReason:"",stopLoss:null,target:null,qty:null,charges:0,marketCondition:"Sideways",emotion:"Calm",ruleFollowed:true,notes:"Pre-market check, 17 Dec close. Level 293.10-ku keela, V1 signal illa. V2 score 9:45 check apram dhaan."},
@@ -146,12 +146,12 @@ function updateCheck(){
     `Score: ${score}/6\n` + (score>=5 ? "Paper entry plan consider pannaalaam. Entry, SL, target, qty first ezhudhu." : "Score 5-ku keela — NO TRADE. Signal log mattum podu.") + extra;
 }
 function calcRisk(){
-  const entry=num("riskEntry"),stop=num("riskStop"),cap=num("riskCapital")||1500,maxRisk=num("riskMax")||30,r=num("riskR")||2;
+  const entry=num("riskEntry"),stop=num("riskStop"),cap=num("riskCapital")||50000,maxRisk=num("riskMax")||1000,r=num("riskR")||2;
   const out=document.getElementById("riskResult");
   if(!entry||!stop||entry<=stop){ out.textContent="Entry stop-loss vida mela irukkanum. Correct-aa podu."; return; }
   const per=entry-stop; let qty=Math.floor(maxRisk/per);
-  qty=Math.min(qty, Math.floor(900/entry), entry>200?3:5);
-  out.textContent=`Qty: ${qty}\nActual risk: ${money(per*qty)}\nPosition value: ${money(entry*qty)} (max ₹900)\nTarget (${r}R): ₹${(entry+per*r).toFixed(2)}\n1R vandha SL entry price-ku maathu.`;
+  qty=Math.min(qty, Math.floor(30000/entry));
+  out.textContent=`Qty: ${qty}\nActual risk: ${money(per*qty)}\nPosition value: ${money(entry*qty)} (max ₹30,000)\nTarget (${r}R): ₹${(entry+per*r).toFixed(2)}\n1R vandha SL entry price-ku maathu.`;
 }
 
 
@@ -331,7 +331,7 @@ window.setStatus=async(id,v)=>{state.strategies.find(s=>s.id==id).status=v;await
 window.cloneStrategy=async id=>{const s=state.strategies.find(x=>x.id==id);const c=structuredClone(s);c.id=Date.now();c.parentId=id;c.version=s.version+"-update";c.status="testing";state.strategies.push(c);await saveState();};
 window.deleteStrategy=async id=>{if(!confirm("Strategy + entries delete pannava?"))return;state.strategies=state.strategies.filter(s=>s.id!=id);state.entries=state.entries.filter(e=>e.strategyId!=id);await saveState();};
 window.editStrategy=async id=>{const s=state.strategies.find(x=>x.id==id);const entry=prompt("Entry rule",s.entryRule);if(entry===null)return;const exit=prompt("Exit rule",s.exitRule);if(exit===null)return;const notes=prompt("Notes",s.notes);s.entryRule=entry;s.exitRule=exit;if(notes!==null)s.notes=notes;await saveState();};
-window.installTemplate=async tid=>{const t=state.templates.find(x=>x.id===tid);state.strategies.push({id:Date.now(),name:t.name,version:"V1",type:t.type,instruments:t.instruments,timeframe:t.timeframe,capital:1500,maxRisk:30,targetR:t.targetR,maxQty:"Max position Rs 900, oru naal 1 trade",testGoalDays:40,status:"testing",source:"template",parentId:null,entryRule:t.entryRule,exitRule:t.exitRule,notes:`Best: ${t.bestFor}. Avoid: ${t.avoidWhen}`});await saveState();alert("Template install aachu");};
+window.installTemplate=async tid=>{const t=state.templates.find(x=>x.id===tid);state.strategies.push({id:Date.now(),name:t.name,version:"V1",type:t.type,instruments:t.instruments,timeframe:t.timeframe,capital:50000,maxRisk:1000,targetR:t.targetR,maxQty:"Max position Rs 30,000, qty risk-based, oru naal 1 trade",testGoalDays:40,status:"testing",source:"template",parentId:null,entryRule:t.entryRule,exitRule:t.exitRule,notes:`Best: ${t.bestFor}. Avoid: ${t.avoidWhen}`});await saveState();alert("Template install aachu");};
 window.deleteEntry=async id=>{if(confirm("Entry delete pannava?")){state.entries=state.entries.filter(e=>e.id!=id);await saveState();}};
 window.editEntry=async id=>{const e=state.entries.find(x=>x.id==id);const exit=prompt("Exit price",e.exitPrice??"");if(exit===null)return;const reason=prompt("Exit reason",e.exitReason||"");const lesson=prompt("Lesson / notes",e.notes||"");e.exitPrice=exit===""?null:parseFloat(exit);e.exitReason=reason||"";if(lesson!==null)e.notes=lesson;if(e.exitPrice!=null)e.kind="trade";await saveState();};
 window.deleteBacktest=async id=>{state.backtests=state.backtests.filter(b=>b.id!=id);await saveState();};
@@ -351,7 +351,7 @@ document.getElementById("strategyForm").onsubmit=async ev=>{
   ev.preventDefault();
   state.strategies.push({id:Date.now(),name:document.getElementById("sName").value,version:document.getElementById("sVersion").value,
     type:document.getElementById("sType").value,instruments:document.getElementById("sInstruments").value,timeframe:document.getElementById("sTimeframe").value,
-    capital:num("sCapital")||1500,maxRisk:num("sMaxRisk")||30,targetR:num("sTargetR")||2,maxQty:document.getElementById("sMaxQty").value,
+    capital:num("sCapital")||50000,maxRisk:num("sMaxRisk")||1000,targetR:num("sTargetR")||2,maxQty:document.getElementById("sMaxQty").value,
     testGoalDays:num("sGoal")||40,status:"testing",source:"mine",parentId:null,entryRule:document.getElementById("sEntry").value,
     exitRule:document.getElementById("sExit").value,notes:document.getElementById("sNotes").value});
   await saveState(); ev.target.reset(); alert("Strategy install aachu");

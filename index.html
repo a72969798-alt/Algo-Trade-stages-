@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=11">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=7"></script>
 </head>
@@ -69,7 +69,7 @@
         <div class="gc-foot"><span>NIFTYBEES</span><span>GOLDBEES</span><span>40 days test</span><span class="pos">Rule first ✓</span></div>
       </div>
       <div class="float-chip fc1">Score <b>5/6</b> dhaan entry</div>
-      <div class="float-chip fc2">Max risk <b>₹30</b> / trade</div>
+      <div class="float-chip fc2">Max risk <b>₹1,000</b> / trade</div>
       <div class="float-chip fc3">Kill switch <b>ON</b> guard</div>
     </div>
   </div>
@@ -97,8 +97,8 @@
   </div>
 
   <div class="rules-strip reveal">
-    <div><b>₹1,500</b><span>Paper capital</span></div>
-    <div><b>₹30</b><span>Max risk / trade</span></div>
+    <div><b>₹50,000</b><span>Paper capital</span></div>
+    <div><b>₹1,000</b><span>Max risk / trade</span></div>
     <div><b>1</b><span>Trade / day</span></div>
     <div><b>2R</b><span>V2 target</span></div>
     <div><b>40</b><span>Trading days test</span></div>
@@ -136,8 +136,8 @@
       <h3>Risk Calculator</h3>
       <label>Entry price <input id="riskEntry" type="number" step="0.01"></label>
       <label>Stop loss <input id="riskStop" type="number" step="0.01"></label>
-      <label>Paper capital ₹ <input id="riskCapital" type="number" value="1500"></label>
-      <label>Max risk ₹ <input id="riskMax" type="number" value="30"></label>
+      <label>Paper capital ₹ <input id="riskCapital" type="number" value="50000"></label>
+      <label>Max risk ₹ <input id="riskMax" type="number" value="1000"></label>
       <label>Target R <input id="riskR" type="number" step="0.5" value="2"></label>
       <button class="primary" onclick="calcRisk()">Calculate pannu</button>
       <div id="riskResult" class="result"></div>
@@ -244,10 +244,10 @@
     <label>Type <input id="sType" placeholder="Breakout / Trend"></label>
     <label>Instruments <input id="sInstruments" value="NIFTYBEES / GOLDBEES"></label>
     <label>Timeframe <input id="sTimeframe"></label>
-    <label>Capital ₹ <input id="sCapital" type="number" value="1500"></label>
-    <label>Max risk ₹ <input id="sMaxRisk" type="number" value="30"></label>
+    <label>Capital ₹ <input id="sCapital" type="number" value="50000"></label>
+    <label>Max risk ₹ <input id="sMaxRisk" type="number" value="1000"></label>
     <label>Target R <input id="sTargetR" type="number" step="0.5" value="2"></label>
-    <label>Max qty rule <input id="sMaxQty" value="Max position Rs 900, oru naal 1 trade"></label>
+    <label>Max qty rule <input id="sMaxQty" value="Max position Rs 30,000, qty risk-based, oru naal 1 trade"></label>
     <label>Test goal days <input id="sGoal" type="number" value="40"></label>
     <label class="wide">Entry rule <textarea id="sEntry" rows="3" required></textarea></label>
     <label class="wide">Exit rule <textarea id="sExit" rows="3" required></textarea></label>
@@ -295,6 +295,6 @@
   <p>Paper trading only. Idhu live order podaathu. Profit guarantee illa — data dhaan mudivu.<br>Broker password, OTP, PIN, API secret inga podaatha.</p>
 </footer>
 </div>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
