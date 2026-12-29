@@ -67,7 +67,7 @@ function statsFor(sid){
 }
 
 // ---- Hash routing: separate button -> separate page (#home default) ----
-const ROUTES=["home","dashboard","today","strategies","analysis","log","install","bot"];
+const ROUTES=["home","dashboard","today","strategies","analysis","trades","log","install","bot"];
 function currentRoute(){
   const h=(location.hash||"").replace("#","").trim().toLowerCase();
   return ROUTES.includes(h)?h:"home";
@@ -86,6 +86,7 @@ function showPage(){
   initReveal(page);
   if(route==="home") animateCounters();
   if(route==="analysis") drawChart();
+  if(route==="trades") drawTradeChart();
 }
 window.addEventListener("hashchange",showPage);
 
@@ -254,7 +255,7 @@ function renderAll(){
   ["eStrategy","btStrategy"].forEach(id=>document.getElementById(id).innerHTML=opts);
   document.getElementById("replaySelect").innerHTML = state.entries.map(e=>`<option value="${e.id}">${e.date} ${esc(e.instrument)} ${esc(strategyName(e.strategyId))}</option>`).join("");
 
-  renderAnalysis(); renderEntries(); renderTemplates(); renderShots(); renderChat(); renderKill(); renderReplay();
+  renderAnalysis(); renderTrades(); renderEntries(); renderTemplates(); renderShots(); renderChat(); renderKill(); renderReplay();
 }
 function renderKill(){
   const closed=state.entries.filter(e=>entryPnl(e)!==null).sort((a,b)=>a.date.localeCompare(b.date));
@@ -292,6 +293,60 @@ function drawChart(){
   ctx.strokeStyle="#2dd4bf";ctx.lineWidth=3;ctx.beginPath();
   pts.forEach((p,i)=>{const x=40+i*(c.width-60)/Math.max(1,pts.length-1),y=130-p/max*105;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
 }
+
+// ---- Trade Record / En Trade History (real logged closed paper trades only) ----
+let tradeFilterStrategy="all", tradeFilterResult="all";
+window.setTradeFilter=()=>{ tradeFilterStrategy=document.getElementById("tradeFilterStrategy").value; tradeFilterResult=document.getElementById("tradeFilterResult").value; renderTrades(); };
+function closedTrades(){ return state.entries.filter(e=>entryPnl(e)!==null).sort((a,b)=>(a.date+(a.entryTime||"")).localeCompare(b.date+(b.entryTime||""))); }
+function tradeR(e){ const risk=(e.entryPrice-(e.stopLoss??e.entryPrice))*e.qty; return risk>0?entryPnl(e)/risk:null; }
+function renderTrades(){
+  const box=document.getElementById("tradeSummary"); if(!box) return;
+  const closed=closedTrades(); const pnls=closed.map(entryPnl);
+  const wins=pnls.filter(p=>p>0), losses=pnls.filter(p=>p<0);
+  const totalProfit=wins.reduce((a,b)=>a+b,0), totalLoss=losses.reduce((a,b)=>a+b,0), net=totalProfit+totalLoss;
+  let streak="—"; if(pnls.length){ const last=pnls[pnls.length-1]; let n=0; for(let i=pnls.length-1;i>=0;i--){ if((last>0&&pnls[i]>0)||(last<0&&pnls[i]<0)) n++; else break; } streak=(last>0?"🔥 ":"❄️ ")+n+(last>0?" win":" loss")+" continuous"; }
+  let cum=0,peak=0,peakDate="start",maxDD=0,ddDate="",recoveryDate=null,inDD=false;
+  closed.forEach(e=>{ cum+=entryPnl(e); if(cum>=peak){ if(inDD&&peak>0) recoveryDate=e.date; peak=cum; peakDate=e.date; inDD=false; } else { inDD=true; if(peak-cum>maxDD){maxDD=peak-cum;ddDate=e.date;} } });
+  const cards=[["Total paper trades",closed.length],["Wins ✅",wins.length],["Losses ❌",losses.length],
+    ["Win rate",closed.length?Math.round(wins.length/closed.length*100)+"%":"—"],
+    ["Total profit",money(totalProfit)],["Total loss",money(totalLoss)],["Net P&L",money(net)],
+    ["Best trade",pnls.length?money(Math.max(...pnls)):"—"],["Worst trade",pnls.length?money(Math.min(...pnls)):"—"],
+    ["Ippo streak",streak],["Max drawdown",money(-maxDD)],["Peak P&L",money(peak)]];
+  box.innerHTML=cards.map(([k,v])=>`<div class="card"><span>${k}</span><b>${v}</b></div>`).join("");
+  const rec=document.getElementById("tradeRecovery");
+  if(!closed.length) rec.innerHTML="<p>Closed paper trade innum illa bro. Trade close aana odane inga ellaam theriyum.</p>";
+  else if(maxDD===0) rec.innerHTML=`<p>✅ Innum loss drawdown-e varala. Cumulative P&L ippo <b>${money(cum)}</b>.</p>`;
+  else if(inDD) rec.innerHTML=`<p>📉 Loss-la irukkom: peak <b>${money(peak)}</b> (${peakDate}) la irundhu ippo <b>${money(cum)}</b>. Max drawdown <b>${money(-maxDD)}</b> (${ddDate}). <b>Innum recovery aagala</b> — peak-ku thirumba pona date inga varum.</p>`;
+  else rec.innerHTML=`<p>✅ Loss-la irundhu veliya vandhachu! Max drawdown <b>${money(-maxDD)}</b> (${ddDate}), recovery date <b>${recoveryDate||peakDate}</b>. Ippo cumulative P&L <b>${money(cum)}</b> — trade success-ku thirumbiduchu.</p>`;
+  const sel=document.getElementById("tradeFilterStrategy");
+  sel.innerHTML='<option value="all">Ella strategy-um</option>'+state.strategies.map(s=>`<option value="${s.id}" ${String(s.id)===String(tradeFilterStrategy)?"selected":""}>${esc(s.name)} ${esc(s.version)}</option>`).join("");
+  document.getElementById("tradeFilterResult").value=tradeFilterResult;
+  let run=0; const rows=closed.map(e=>{ const p=entryPnl(e); run+=p; return {e,p,run}; })
+    .filter(({e,p})=>(tradeFilterStrategy==="all"||String(e.strategyId)===String(tradeFilterStrategy))&&(tradeFilterResult==="all"||(tradeFilterResult==="win"?p>0:p<0)));
+  document.getElementById("tradeTable").innerHTML = rows.length ?
+    `<table class="trade-table"><tr><th>Date</th><th>Strategy</th><th>Instrument</th><th>Entry</th><th>Exit</th><th>Qty</th><th>Profit/Loss</th><th>R</th><th>Exit reason</th><th>Cumulative</th></tr>`+
+    rows.map(({e,p,run})=>`<tr><td>${e.date}</td><td>${esc(strategyName(e.strategyId))}</td><td>${esc(e.instrument)}</td><td>${e.entryTime||"—"}<br>₹${e.entryPrice}</td><td>${e.exitTime||"—"}<br>₹${e.exitPrice}</td><td>${e.qty}</td><td class="${p>=0?"pos":"neg"}"><b>${p>=0?"✅ ":"❌ "}${money(p)}</b></td><td>${tradeR(e)!=null?tradeR(e).toFixed(2)+"R":"—"}</td><td>${esc(e.exitReason||"—")}</td><td class="${run>=0?"pos":"neg"}">${money(run)}</td></tr>`).join("")+"</table>"
+    : "<p>Indha filter-ku trade onnum illa.</p>";
+  document.getElementById("tradeBreakdown").innerHTML =
+    `<table class="trade-table"><tr><th>Strategy</th><th>Trades</th><th>Wins</th><th>Losses</th><th>Profit</th><th>Loss</th><th>Net</th></tr>`+
+    state.strategies.map(s=>{ const es=closed.filter(e=>e.strategyId==s.id); const ps=es.map(entryPnl);
+      return `<tr><td><b>${esc(s.name)} ${esc(s.version)}</b></td><td>${es.length}</td><td>${ps.filter(p=>p>0).length}</td><td>${ps.filter(p=>p<0).length}</td><td class="pos">${money(ps.filter(p=>p>0).reduce((a,b)=>a+b,0))}</td><td class="neg">${money(ps.filter(p=>p<0).reduce((a,b)=>a+b,0))}</td><td class="${ps.reduce((a,b)=>a+b,0)>=0?"pos":"neg"}"><b>${money(ps.reduce((a,b)=>a+b,0))}</b></td></tr>`; }).join("")+"</table>";
+  drawTradeChart();
+}
+function drawTradeChart(){
+  const c=document.getElementById("tradeChart"); if(!c) return; const ctx=c.getContext("2d");
+  ctx.clearRect(0,0,c.width,c.height);
+  const closed=closedTrades(); let cum=0; const pts=closed.map(e=>cum+=entryPnl(e));
+  const info=document.getElementById("tradeChartInfo");
+  ctx.strokeStyle="#94a3b8"; ctx.beginPath(); ctx.moveTo(30,130); ctx.lineTo(c.width-10,130); ctx.stroke();
+  if(!pts.length){ ctx.fillStyle="#64748b"; ctx.fillText("Closed paper trade data innum illa",40,120); if(info)info.textContent=""; return; }
+  const max=Math.max(...pts.map(Math.abs),10);
+  ctx.strokeStyle="#0d9488"; ctx.lineWidth=3; ctx.beginPath();
+  pts.forEach((p,i)=>{const x=40+i*(c.width-60)/Math.max(1,pts.length-1),y=130-p/max*105;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}); ctx.stroke();
+  ctx.fillStyle="#ca8a04"; pts.forEach((p,i)=>{const x=40+i*(c.width-60)/Math.max(1,pts.length-1),y=130-p/max*105;ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill();});
+  if(info) info.textContent=`Cumulative paper P&L: ${money(cum)} • ${pts.length} closed trades`;
+}
+
 function renderEntries(){
   document.getElementById("entryList").innerHTML=[...state.entries].reverse().map(e=>{const p=entryPnl(e);return `
   <div class="entry"><b>${e.date} ${esc(e.instrument)}</b> <span class="badge">${esc(strategyName(e.strategyId))}</span><span class="badge">${e.kind}</span><span class="badge">Signal ${e.signal}</span>
