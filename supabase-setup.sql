@@ -18,3 +18,17 @@ create policy "own state delete" on public.app_state
 
 -- Realtime sync-ku
 alter publication supabase_realtime add table public.app_state;
+
+-- Live price table: Groww Cloud script ezhudhum, website padikkum
+create table if not exists public.live_prices (
+  symbol text primary key,
+  price numeric not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.live_prices enable row level security;
+
+create policy "live prices public read" on public.live_prices
+  for select using (true);
+
+alter publication supabase_realtime add table public.live_prices;

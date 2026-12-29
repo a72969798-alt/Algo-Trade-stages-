@@ -364,6 +364,7 @@ async function initSync(){
     return;
   }
   supabaseClient=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
+  initLivePrices();
   const {data}=await supabaseClient.auth.getSession(); currentUser=data.session?.user||null;
   renderAuth();
   supabaseClient.auth.onAuthStateChange(async(_e,session)=>{currentUser=session?.user||null;renderAuth();if(currentUser)await pullRemote();});
@@ -399,3 +400,30 @@ initTilt(); showPage();
 /* V5 sidebar hide/show — left space waste fix */
 window.toggleNav=function(){document.body.classList.toggle("nav-hidden");try{localStorage.setItem("algoNavHidden",document.body.classList.contains("nav-hidden")?"1":"0")}catch(e){}};
 (function(){try{var saved=localStorage.getItem("algoNavHidden");if(saved==="1"||(saved===null&&window.innerWidth<=760))document.body.classList.add("nav-hidden")}catch(e){if(window.innerWidth<=760)document.body.classList.add("nav-hidden")}})();
+
+/* Live prices: Groww Cloud script -> Supabase live_prices -> inga realtime */
+const livePriceMap={};
+function renderLiveTicker(){
+  const el=document.getElementById("liveTickerBody"); if(!el) return;
+  const rows=Object.values(livePriceMap).sort((a,b)=>a.symbol.localeCompare(b.symbol));
+  if(!rows.length){el.textContent="Groww feed connect aagala — script start aana inga second-second price varum";return;}
+  el.innerHTML=rows.map(r=>{
+    const t=new Date(r.updated_at).toLocaleTimeString("en-IN",{hour12:false});
+    return `<span class="lt-item"><b>${esc(r.symbol)}</b> ₹${Number(r.price).toFixed(2)} <small>${t}</small></span>`;
+  }).join("");
+}
+async function fetchLivePrices(){
+  if(!supabaseClient) return;
+  const {data,error}=await supabaseClient.from("live_prices").select("*");
+  if(error||!data) return;
+  data.forEach(r=>livePriceMap[r.symbol]=r);
+  renderLiveTicker();
+}
+function initLivePrices(){
+  fetchLivePrices();
+  supabaseClient.channel("live_prices_feed")
+    .on("postgres_changes",{event:"*",schema:"public",table:"live_prices"},payload=>{
+      if(payload.new?.symbol){livePriceMap[payload.new.symbol]=payload.new;renderLiveTicker();}
+    }).subscribe();
+  setInterval(fetchLivePrices,5000);
+}

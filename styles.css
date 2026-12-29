@@ -427,3 +427,9 @@ body:not(.nav-hidden) .nav-toggle{left:calc(var(--side-w) + 14px)}
   .nav-label{max-width:none}
   .nav-ic{width:38px;height:38px}
 }
+
+/* V7 live ticker */
+.live-ticker{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);font-size:14px}
+.lt-label{font-size:11px;letter-spacing:.12em;font-weight:700;color:#2ee6a8}
+.lt-item{background:rgba(46,230,168,.12);border:1px solid rgba(46,230,168,.35);padding:4px 10px;border-radius:999px}
+.lt-item small{opacity:.65}
