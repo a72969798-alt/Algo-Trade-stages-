@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Algo Strategy Test Platform — Paper Trade Lab</title>
-<meta name="description" content="Ajai Algo Strategy Test Platform. Paper trade mattum. Strategy test, analysis, AI bot — ella device-layum.">
+<meta name="description" content="Ajai Algo Strategy Test Platform. Ella 16 strategy-um NIFTY 50 index paper test (1 lot = 65 units). Paper trade mattum, live order illa.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=15">
+<link rel="stylesheet" href="styles.css?v=16">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=7"></script>
 </head>
@@ -47,13 +47,13 @@
     <div class="hero-copy reveal">
       <span class="pill"><span class="dot"></span> ⚡ PAPER TRADE LAB • LIVE ORDER ILLA 📈</span>
       <h1>Strategy nalladha?<br><span class="grad">Data sollattum.</span></h1>
-      <p class="hero-sub">V1, V2, pudhu strategy — ellaathayum live market-la paper test panni, edhu work aagudhu, edhu update venum, edhu remove pannanum-nu number vachu mudivu pannu. Emotion illa. Guess illa. <b>Data mattum.</b></p>
+      <p class="hero-sub">Ella 16 strategy-um <b>NIFTY 50 index</b>-la paper test (1 lot = 65 units, SL max 15 points). V1, V2, pudhu strategy — ellaathayum live market-la paper test panni, edhu work aagudhu, edhu update venum, edhu remove pannanum-nu number vachu mudivu pannu. Emotion illa. Guess illa. <b>Data mattum.</b></p>
       <div class="hero-cta">
         <a class="btn primary big" href="#today">Innaiku Check start pannu →</a>
         <a class="btn ghost big" href="#dashboard">Dashboard paaru</a>
       </div>
       <div id="heroStats" class="hero-stats"></div>
-      <div id="liveTicker" class="live-ticker"><span class="lt-label">LIVE PRICE</span><span id="liveTickerBody">Groww feed connect aagala — script start aana inga second-second price varum</span></div>
+      <div id="liveTicker" class="live-ticker"><span class="lt-label">LIVE PRICE</span><span id="liveTickerBody">Groww feed connect aagala — NIFTY 50 feed deploy aana inga second-second price varum</span></div>
     </div>
     <div class="hero-visual reveal" aria-hidden="true">
       <div class="glass-chart tilt">
@@ -68,7 +68,7 @@
           <path class="chart-line" d="M0 196 C60 188 90 150 140 158 C190 166 220 118 275 124 C330 130 355 78 415 72 C460 68 495 40 520 30" fill="none" stroke="url(#lineGrad)" stroke-width="4" stroke-linecap="round"/>
           <circle class="chart-dot" cx="415" cy="72" r="6"/><circle class="chart-dot end" cx="520" cy="30" r="7"/>
         </svg>
-        <div class="gc-foot"><span>NIFTYBEES</span><span>GOLDBEES</span><span>40 days test</span><span class="pos">Rule first ✓</span></div>
+        <div class="gc-foot"><span>NIFTY 50 index</span><span>1 lot = 65 units</span><span>40 days test</span><span class="pos">Rule first ✓</span></div>
       </div>
       <div class="float-chip fc1">Score <b>5/6</b> dhaan entry</div>
       <div class="float-chip fc2">Max risk <b>₹1,000</b> / trade</div>
@@ -80,9 +80,9 @@
   <p class="section-sub reveal">Ovvoru velai-kkum thani page. Tap pannu, direct-aa andha page open aagum.</p>
   <div class="feature-grid">
     <a class="feature tilt reveal" href="#dashboard"><span class="f-icon violet">▦</span><h3>Dashboard</h3><p>Leaderboard, health score, booked paper P&amp;L, peak / fall — ellaam oru paarvai-la.</p><span class="f-go">Open pannu →</span></a>
-    <a class="feature tilt reveal" href="#chart"><span class="f-icon amber">▥</span><h3>Live Chart</h3><p>Groww app maari live candlestick chart — NIFTYBEES / GOLDBEES, 1m / 5m / 15m candle, second-second price.</p><span class="f-go">Chart paaru →</span></a>
+    <a class="feature tilt reveal" href="#chart"><span class="f-icon amber">▥</span><h3>Live Chart</h3><p>Groww app maari live candlestick chart — default <b>NIFTY 50</b>, NIFTYBEES / GOLDBEES switch-um irukku. 1m / 5m / 15m candle, second-second price.</p><span class="f-go">Chart paaru →</span></a>
     <a class="feature tilt reveal" href="#today"><span class="f-icon teal">✓</span><h3>Innaiku Check</h3><p>6-point checklist, risk calculator, kill switch, time suggestion. Score 5-ku keela NO TRADE.</p><span class="f-go">Check pannu →</span></a>
-    <a class="feature tilt reveal" href="#strategies"><span class="f-icon sky">♟</span><h3>Strategies</h3><p>V1, V2 rules, clone pudhu version, status keep / watch / update / stop.</p><span class="f-go">Paaru →</span></a>
+    <a class="feature tilt reveal" href="#strategies"><span class="f-icon sky">♟</span><h3>Strategies</h3><p>16 strategies ellaame NIFTY 50 index paper — ovvoru strategy-kkum thani button, live performance, clone, status keep / watch / update / stop.</p><span class="f-go">Paaru →</span></a>
     <a class="feature tilt reveal" href="#analysis"><span class="f-icon amber">◈</span><h3>Analysis</h3><p>P&amp;L + drawdown chart, signal funnel, time / weekday / market analysis, backtest, replay.</p><span class="f-go">Analyse pannu →</span></a>
     <a class="feature tilt reveal" href="#log"><span class="f-icon coral">✎</span><h3>Test Log</h3><p>Signal check + paper trade log, Excel export, screenshot journal, lesson note.</p><span class="f-go">Log podu →</span></a>
     <a class="feature tilt reveal" href="#install"><span class="f-icon violet">＋</span><h3>Install Strategy</h3><p>Ready templates illa un sondha custom strategy — install panni test start pannu.</p><span class="f-go">Install pannu →</span></a>
@@ -103,7 +103,7 @@
     <div><b>₹50,000</b><span>Paper capital</span></div>
     <div><b>₹1,000</b><span>Max risk / trade</span></div>
     <div><b>1</b><span>Trade / day</span></div>
-    <div><b>2R</b><span>V2 target</span></div>
+    <div><b>15 pts</b><span>SL max (₹975, 1 lot)</span></div>
     <div><b>40</b><span>Trading days test</span></div>
   </div>
 
@@ -124,17 +124,18 @@
 
 <!-- ============ LIVE CHART PAGE (V14) ============ -->
 <section id="tab-chart" class="tab page">
-  <div class="page-head reveal"><span class="pill"><span class="dot"></span> LIVE CHART</span><h2>Groww maari <span class="grad">live candlestick chart</span></h2><p>NIFTYBEES / GOLDBEES second-second price, candle candle-aa theriyum. Paper trade mattum.</p></div>
+  <div class="page-head reveal"><span class="pill"><span class="dot"></span> LIVE CHART</span><h2>Groww maari <span class="grad">live candlestick chart</span></h2><p><b>NIFTY 50</b> default chart, second-second price, candle candle-aa theriyum. NIFTYBEES / GOLDBEES switch-um irukku. Paper trade mattum.</p></div>
   <div class="panel chart-panel">
     <div class="chart-top">
       <div class="chart-symbol-box">
-        <div class="chart-symbol" id="chartSymbolName">NIFTYBEES</div>
+        <div class="chart-symbol" id="chartSymbolName">NIFTY 50</div>
         <div class="chart-price-row"><span class="chart-price" id="chartPrice">₹—</span><span class="chart-change" id="chartChange"></span></div>
-        <div class="chart-status" id="chartStatus">Feed connect aagudhu…</div>
+        <div class="chart-status" id="chartStatus">⏳ NIFTY 50 feed innum varala — updated Edge Function deploy aana apram live price varum. Fake price kaattala.</div>
       </div>
       <div class="chart-controls">
         <div class="seg" role="group" aria-label="Symbol select pannu">
-          <button type="button" id="chartSymNIFTYBEES" class="active" onclick="setChartSymbol('NIFTYBEES')">NIFTYBEES</button>
+          <button type="button" id="chartSymNIFTY" class="active" onclick="setChartSymbol('NIFTY')">NIFTY 50</button>
+          <button type="button" id="chartSymNIFTYBEES" onclick="setChartSymbol('NIFTYBEES')">NIFTYBEES</button>
           <button type="button" id="chartSymGOLDBEES" onclick="setChartSymbol('GOLDBEES')">GOLDBEES</button>
         </div>
         <div class="seg" role="group" aria-label="Timeframe select pannu">
@@ -161,7 +162,7 @@
   <div class="page-head reveal"><span class="pill">INNAIKU CHECK</span><h2>Entry-ku munnadi <span class="grad">6-point check</span></h2><p>Score 5 illa 6 vandha dhaan paper entry plan. Illana NO TRADE.</p></div>
   <div class="grid2">
     <div class="panel">
-      <label>Instrument <select id="chkInstrument"><option>NIFTYBEES</option><option>GOLDBEES</option></select></label>
+      <label>Instrument <select id="chkInstrument"><option value="NIFTY 50" selected>NIFTY 50</option><option>NIFTYBEES</option><option>GOLDBEES</option></select></label>
       <label>Price ippo <input id="chkPrice" type="number" step="0.01"></label>
       <label>Daily level (previous day high) <input id="chkLevel" type="number" step="0.01"></label>
       <label>Nifty price <input id="chkNifty" type="number" step="0.01"></label>
@@ -213,7 +214,7 @@
     <h3>Backtest (past daily OHLC)</h3>
     <p>Daily candle assumption: previous day high break aana next day open entry, stop = previous day low, target = entry + 2R, exit target/stop/day close. Intraday exact order theriyaadhu.</p>
     <label>Strategy <select id="btStrategy"></select></label>
-    <label>Instrument <input id="btInstrument" value="NIFTYBEES"></label>
+    <label>Instrument <input id="btInstrument" value="NIFTY 50"></label>
     <label>OHLC CSV (date,open,high,low,close — oru line oru day)
       <textarea id="btCsv" rows="7" placeholder="2026-12-15,290,292,289,291"></textarea></label>
     <button class="primary" onclick="runBacktest()">Backtest run pannu</button>
@@ -257,7 +258,7 @@
   <form id="entryForm" class="panel formgrid">
     <label>Strategy <select id="eStrategy"></select></label>
     <label>Date <input id="eDate" type="date" required></label>
-    <label>Instrument <input id="eInstrument" value="NIFTYBEES" required></label>
+    <label>Instrument <input id="eInstrument" value="NIFTY 50" required></label>
     <label>Kind <select id="eKind"><option value="signal">Signal check</option><option value="trade">Paper trade</option></select></label>
     <label>Signal <select id="eSignal"><option value="no">No</option><option value="yes">Yes</option></select></label>
     <label>Score /6 <input id="eScore" type="number" min="0" max="6"></label>
@@ -301,12 +302,12 @@
     <label>Name <input id="sName" required></label>
     <label>Version <input id="sVersion" value="V1"></label>
     <label>Type <input id="sType" placeholder="Breakout / Trend"></label>
-    <label>Instruments <input id="sInstruments" value="NIFTYBEES / GOLDBEES"></label>
+    <label>Instruments <input id="sInstruments" value="NIFTY 50 index (paper, 1 lot = 65 units)"></label>
     <label>Timeframe <input id="sTimeframe"></label>
     <label>Capital ₹ <input id="sCapital" type="number" value="50000"></label>
     <label>Max risk ₹ <input id="sMaxRisk" type="number" value="1000"></label>
     <label>Target R <input id="sTargetR" type="number" step="0.5" value="2"></label>
-    <label>Max qty rule <input id="sMaxQty" value="Max position Rs 30,000, qty risk-based, oru naal 1 trade"></label>
+    <label>Max qty rule <input id="sMaxQty" value="1 lot = 65 units, SL max 15 pts (Rs 975), oru naal 1 trade"></label>
     <label>Test goal days <input id="sGoal" type="number" value="40"></label>
     <label class="wide">Entry rule <textarea id="sEntry" rows="3" required></textarea></label>
     <label class="wide">Exit rule <textarea id="sExit" rows="3" required></textarea></label>
@@ -351,9 +352,9 @@
 
 <footer>
   <div class="foot-logo">ALGO<b>LAB</b></div>
-  <p>Paper trading only. Idhu live order podaathu. Profit guarantee illa — data dhaan mudivu.<br>Broker password, OTP, PIN, API secret inga podaatha.</p>
+  <p>Paper trading only — ella strategy-um NIFTY 50 index paper (1 lot = 65 units). Idhu live order podaathu. Profit guarantee illa — data dhaan mudivu.<br>Broker password, OTP, PIN, API secret inga podaatha.</p>
 </footer>
 </div>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>
