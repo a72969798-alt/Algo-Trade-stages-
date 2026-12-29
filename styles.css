@@ -596,3 +596,103 @@ footer{background:#fff;border-top:1px solid var(--border);color:var(--muted)}
 .strategy-detail h4{font-size:17px;margin:20px 0 10px}
 @media(max-width:760px){.strategy-buttons{grid-template-columns:1fr 1fr}.sb-name{font-size:16px}.sb-pnl{font-size:19px}}
 /* V9-STRATEGY-VIEW */
+
+/* ============================================================
+   V10 — Mobile responsive fix (29 Dec 2026)
+   Ajai screenshot: LIVE PRICE pills overlapped on phone,
+   strategy button overflowed at 360px, leaderboard table
+   clipped, menu toggle sat on the logo, hero pill/CTA cramped.
+   CSS-only layer; features/IDs/routes/JS unchanged.
+   ============================================================ */
+/* live ticker: label on top, each symbol its own full-width row */
+.live-ticker{flex-direction:column;align-items:stretch;gap:9px}
+#liveTickerBody{display:flex;flex-direction:column;gap:8px;width:100%;min-width:0}
+.lt-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;border-radius:12px;font-size:15px;white-space:nowrap}
+.lt-item b{letter-spacing:.03em}
+.lt-item small{margin-left:auto;font-size:12.5px}
+/* generic overflow guards */
+img,canvas,svg{max-width:100%}
+.grid2>*,.cards>*,.feature-grid>*,.steps>*,.strategy-buttons>*,.hero-stats>*{min-width:0}
+p,td,th,.entry,.strategy,.sd-log-row,.result,.msg,.alert{overflow-wrap:break-word}
+button{white-space:normal}
+.strategy-btn{min-width:0;width:100%}
+.panel{overflow-x:auto}
+.panel.chat-shell{overflow:hidden}
+#leaderboard table{min-width:540px}
+#leaderboard .panel{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:760px){
+  html,body{overflow-x:hidden}
+  .content main{padding:80px 14px 30px}
+  /* menu toggle stays top-left; sidebar content starts below it */
+  .nav-toggle{width:46px;height:46px;left:12px;top:12px}
+  body:not(.nav-hidden) .nav-toggle{left:12px}
+  .sidebar{width:min(78vw,260px);padding:76px 12px 16px}
+  nav#tabs a{font-size:14.5px;white-space:normal}
+  .side-paper{display:inline-flex}
+  .sidebar .sync{display:block}
+  /* hero */
+  .hero{padding:8px 0 22px;gap:26px}
+  .hero-copy h1{font-size:38px;margin:16px 0 12px}
+  .hero-sub{font-size:16px;line-height:1.6;margin-bottom:20px}
+  .pill{font-size:10.5px;letter-spacing:.08em;padding:7px 11px;border-radius:16px;max-width:100%;line-height:1.5}
+  .hero-cta{flex-direction:column;gap:11px;margin-bottom:22px}
+  .hero-cta .btn{width:100%;justify-content:center;padding:15px 18px;font-size:16px;text-align:center}
+  .hero-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .hstat{padding:12px 14px}.hstat b{font-size:22px}.hstat span{font-size:11.5px}
+  .hero-visual{padding:8px 0 4px}
+  .glass-chart{padding:16px}
+  .gc-foot{gap:8px 14px;font-size:12px}
+  .float-chip{position:static;display:inline-flex;margin:10px 6px 0 0;padding:8px 13px;font-size:12.5px;animation:none}
+  /* sections */
+  .section-title{font-size:28px;margin:40px 0 8px}
+  .feature{padding:20px}
+  .steps{grid-template-columns:1fr;gap:12px}
+  .step{padding:18px}
+  .rules-strip{padding:18px 12px;gap:12px}
+  .rules-strip b{font-size:24px}
+  .cta-band{padding:34px 18px}
+  .cta-band .btn{width:100%;justify-content:center}
+  .page-head h2{font-size:30px}
+  .page-head p{font-size:15px}
+  /* cards / panels / strategies */
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card{padding:14px}.card b{font-size:21px}.card span{font-size:12px}
+  .panel,.strategy,.entry{padding:16px;margin:12px 0}
+  .strategy-buttons{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .strategy-btn{padding:14px}
+  .sb-name{font-size:15px;overflow-wrap:break-word}
+  .sb-meta{font-size:12px;flex-wrap:wrap}
+  .sb-pnl{font-size:18px}
+  .sd-head h3{font-size:22px}
+  .badge{margin:2px 0}
+  .grid2,.formgrid{gap:12px}
+  /* forms */
+  input,select,textarea{font-size:16px;padding:12px}
+  label{margin:7px 0}
+  .row{gap:9px}
+  .row button{flex:1}
+  .row select{min-width:0;flex:1}
+  table{font-size:12.5px}
+  td,th{padding:8px 6px}
+  th{letter-spacing:.03em}
+  .shots{grid-template-columns:1fr}
+  /* chat */
+  .chat-head{flex-wrap:wrap;gap:11px}
+  .chat-head-text span{display:block;line-height:1.45}
+  .chat-head-text .dot{display:inline-block;margin-right:6px;vertical-align:middle}
+  .chat-clear{margin-left:auto}
+  .chips{gap:8px}
+  .chip{padding:8px 13px;font-size:13px}
+  .chat-input-bar{gap:8px;padding:8px;margin:12px 12px 14px}
+  .send-btn{padding:12px 14px;font-size:14px;white-space:nowrap}
+  .msg{max-width:86%}
+  .msg-avatar{width:30px;height:30px}
+  footer{padding:36px 16px 40px}
+}
+@media(max-width:380px){
+  .hero-copy h1{font-size:34px}
+  .cards{gap:8px}.card b{font-size:19px}
+  .strategy-buttons{gap:8px}.sb-name{font-size:14px}
+  .lt-item{font-size:14px;padding:9px 12px}
+}
+/* V10-MOBILE-FIX */
