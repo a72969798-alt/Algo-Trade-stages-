@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=7"></script>
 </head>
@@ -24,6 +24,7 @@
   <nav id="tabs" aria-label="Main">
     <a href="#home" data-route="home"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span><span class="nav-label">Home</span></a>
     <a href="#dashboard" data-route="dashboard"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span><span class="nav-label">Dashboard</span></a>
+    <a href="#chart" data-route="chart"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v3M7 17v3M17 3v4M17 16v5"/><rect x="4.5" y="7" width="5" height="10" rx="1"/><rect x="14.5" y="7" width="5" height="9" rx="1"/></svg></span><span class="nav-label">Live Chart</span></a>
     <a href="#today" data-route="today"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span><span class="nav-label">Innaiku Check</span></a>
     <a href="#strategies" data-route="strategies"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.5 5.5L20 10l-4 4 1 6-5-2.8L7 20l1-6-4-4 5.5-1.5z"/></svg></span><span class="nav-label">Strategies</span></a>
     <a href="#analysis" data-route="analysis"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><span class="nav-label">Analysis</span></a>
@@ -79,6 +80,7 @@
   <p class="section-sub reveal">Ovvoru velai-kkum thani page. Tap pannu, direct-aa andha page open aagum.</p>
   <div class="feature-grid">
     <a class="feature tilt reveal" href="#dashboard"><span class="f-icon violet">▦</span><h3>Dashboard</h3><p>Leaderboard, health score, booked paper P&amp;L, peak / fall — ellaam oru paarvai-la.</p><span class="f-go">Open pannu →</span></a>
+    <a class="feature tilt reveal" href="#chart"><span class="f-icon amber">▥</span><h3>Live Chart</h3><p>Groww app maari live candlestick chart — NIFTYBEES / GOLDBEES, 1m / 5m / 15m candle, second-second price.</p><span class="f-go">Chart paaru →</span></a>
     <a class="feature tilt reveal" href="#today"><span class="f-icon teal">✓</span><h3>Innaiku Check</h3><p>6-point checklist, risk calculator, kill switch, time suggestion. Score 5-ku keela NO TRADE.</p><span class="f-go">Check pannu →</span></a>
     <a class="feature tilt reveal" href="#strategies"><span class="f-icon sky">♟</span><h3>Strategies</h3><p>V1, V2 rules, clone pudhu version, status keep / watch / update / stop.</p><span class="f-go">Paaru →</span></a>
     <a class="feature tilt reveal" href="#analysis"><span class="f-icon amber">◈</span><h3>Analysis</h3><p>P&amp;L + drawdown chart, signal funnel, time / weekday / market analysis, backtest, replay.</p><span class="f-go">Analyse pannu →</span></a>
@@ -118,6 +120,40 @@
   <div id="summaryCards" class="cards"></div>
   <div id="alerts"></div>
   <div id="leaderboard"></div>
+</section>
+
+<!-- ============ LIVE CHART PAGE (V14) ============ -->
+<section id="tab-chart" class="tab page">
+  <div class="page-head reveal"><span class="pill"><span class="dot"></span> LIVE CHART</span><h2>Groww maari <span class="grad">live candlestick chart</span></h2><p>NIFTYBEES / GOLDBEES second-second price, candle candle-aa theriyum. Paper trade mattum.</p></div>
+  <div class="panel chart-panel">
+    <div class="chart-top">
+      <div class="chart-symbol-box">
+        <div class="chart-symbol" id="chartSymbolName">NIFTYBEES</div>
+        <div class="chart-price-row"><span class="chart-price" id="chartPrice">₹—</span><span class="chart-change" id="chartChange"></span></div>
+        <div class="chart-status" id="chartStatus">Feed connect aagudhu…</div>
+      </div>
+      <div class="chart-controls">
+        <div class="seg" role="group" aria-label="Symbol select pannu">
+          <button type="button" id="chartSymNIFTYBEES" class="active" onclick="setChartSymbol('NIFTYBEES')">NIFTYBEES</button>
+          <button type="button" id="chartSymGOLDBEES" onclick="setChartSymbol('GOLDBEES')">GOLDBEES</button>
+        </div>
+        <div class="seg" role="group" aria-label="Timeframe select pannu">
+          <button type="button" id="chartTf1" class="active" onclick="setChartTf(1)">1m</button>
+          <button type="button" id="chartTf5" onclick="setChartTf(5)">5m</button>
+          <button type="button" id="chartTf15" onclick="setChartTf(15)">15m</button>
+        </div>
+        <div class="seg" role="group" aria-label="Chart type select pannu">
+          <button type="button" id="chartTypeCandle" class="active" onclick="setChartType('candle')">Candle</button>
+          <button type="button" id="chartTypeLine" onclick="setChartType('line')">Line</button>
+        </div>
+      </div>
+    </div>
+    <div class="chart-ohlc" id="chartOhlc"></div>
+    <canvas id="liveChart" aria-label="Live candlestick chart"></canvas>
+    <div class="chart-legend" id="chartLegend"></div>
+    <p class="muted chart-note">📌 Chart <b>page open panna time-la irundhu</b> varum ticks vachu dhaan uruvaagum. Innaiku ticks indha phone/browser-la save aagum, refresh pannalum chart pogadhu. Market close aana last price dhaan theriyum, pudhu candle varadhu. Pazhaya history invent panna maattom — volume data feed-la illa, adhaala volume kaattala.</p>
+  </div>
+  <div class="cards chart-cards" id="chartCards"></div>
 </section>
 
 <!-- ============ INNAIKU CHECK PAGE ============ -->
@@ -318,6 +354,6 @@
   <p>Paper trading only. Idhu live order podaathu. Profit guarantee illa — data dhaan mudivu.<br>Broker password, OTP, PIN, API secret inga podaatha.</p>
 </footer>
 </div>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

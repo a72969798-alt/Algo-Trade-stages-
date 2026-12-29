@@ -708,3 +708,43 @@ button{white-space:normal}
 .trade-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:#0f766e;color:#fff;padding:14px 20px;border-radius:14px;font-weight:700;box-shadow:0 16px 40px rgba(13,84,80,.35);transition:transform .35s;z-index:99;max-width:92vw;text-align:center}
 .trade-toast.show{transform:translate(-50%,0)}
 .trade-notify button{margin-right:10px}
+
+/* V14-LIVE-CHART — Groww maari candlestick chart (Primevia white/yellow/teal) */
+.chart-panel{border-top:5px solid var(--yellow);overflow:hidden}
+.chart-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.chart-symbol-box{min-width:0}
+.chart-symbol{font-family:"Space Grotesk",sans-serif;font-size:15px;font-weight:700;letter-spacing:.14em;color:var(--muted)}
+.chart-price-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.chart-price{font-family:"Space Grotesk",sans-serif;font-size:clamp(34px,6vw,48px);font-weight:700;color:#0c262b;line-height:1.1}
+.chart-change{font-size:14px;font-weight:700}
+.chart-status{font-size:13.5px;color:var(--muted);margin-top:2px}
+.chart-controls{display:flex;flex-direction:column;gap:9px;align-items:flex-end}
+.seg{display:flex;background:#f0fdfa;border:1.5px solid #99e5da;border-radius:13px;padding:3px;gap:3px}
+.seg button{border:none;background:transparent;box-shadow:none;padding:9px 16px;border-radius:10px;font-weight:700;font-size:14px;color:#33545a;white-space:nowrap}
+.seg button:hover{background:var(--yellow-soft);transform:none}
+.seg button.active{background:linear-gradient(120deg,#14b8a6,#0d9488);color:#fff;box-shadow:0 8px 20px rgba(13,148,136,.32)}
+.chart-ohlc{display:flex;gap:8px 18px;flex-wrap:wrap;margin:14px 0 10px;padding:11px 14px;background:#fffbeb;border:1px solid #f5d90a;border-radius:13px;font-size:13.5px;color:#5b6f74}
+.chart-ohlc b{color:#0c262b}
+.chart-ohlc b.pos{color:#0d9488}.chart-ohlc b.neg{color:#e11d48}
+#liveChart{display:block;width:100%;height:380px;background:linear-gradient(180deg,#ffffff,#f7fbfb);border:1px solid var(--border);border-radius:14px}
+.chart-legend{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:11px;font-size:13px;color:#33545a}
+.cl-item{display:inline-flex;align-items:center;gap:7px}
+.cl-line{display:inline-block;width:22px;height:4px;border-radius:99px}
+.chart-note{font-size:13.5px;line-height:1.6;margin:12px 0 2px}
+.chart-cards{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+@media(max-width:760px){
+  .chart-top{flex-direction:column;gap:13px}
+  .chart-controls{align-items:stretch;width:100%}
+  .seg{width:100%}
+  .seg button{flex:1;padding:11px 8px;font-size:13.5px;min-width:0}
+  .chart-price{font-size:36px}
+  .chart-change{font-size:13px}
+  #liveChart{height:300px}
+  .chart-ohlc{gap:6px 13px;font-size:12.5px;padding:10px 12px}
+  .chart-cards{grid-template-columns:1fr 1fr}
+  .chart-cards .card b{font-size:18px;overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+  .chart-price{font-size:32px}
+  .seg button{font-size:12.5px;padding:10px 5px}
+}

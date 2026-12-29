@@ -25,6 +25,11 @@ const seed = {
 
 let state = loadLocal();
 let selectedStrategyId = null;
+/* V14 live chart state — early declare (showPage first run-laye drawLiveChart kooppidum) */
+let chartSymbol="NIFTYBEES", chartTfMin=1, chartType="candle";
+const chartTicks={NIFTYBEES:[],GOLDBEES:[]};
+let chartSaveTimer=null, chartDrawQueued=false;
+const livePriceMap={};
 let supabaseClient = null, currentUser = null, applyingRemote = false;
 
 function loadLocal(){
@@ -67,7 +72,7 @@ function statsFor(sid){
 }
 
 // ---- Hash routing: separate button -> separate page (#home default) ----
-const ROUTES=["home","dashboard","today","strategies","analysis","trades","log","install","bot"];
+const ROUTES=["home","dashboard","chart","today","strategies","analysis","trades","log","install","bot"];
 function currentRoute(){
   const h=(location.hash||"").replace("#","").trim().toLowerCase();
   return ROUTES.includes(h)?h:"home";
@@ -87,6 +92,7 @@ function showPage(){
   if(route==="home") animateCounters();
   if(route==="analysis") drawChart();
   if(route==="trades") drawTradeChart();
+  if(route==="chart") drawLiveChart();
 }
 window.addEventListener("hashchange",showPage);
 
@@ -539,6 +545,7 @@ async function pullRemote(){
 }
 
 document.getElementById("eDate").value=new Date().toISOString().slice(0,10);
+loadChartTicks();
 renderChecklist(); renderAll(); initSync();
 initTilt(); showPage();
 
@@ -547,7 +554,7 @@ window.toggleNav=function(){document.body.classList.toggle("nav-hidden");try{loc
 (function(){try{var saved=localStorage.getItem("algoNavHidden");if(saved==="1"||(saved===null&&window.innerWidth<=760))document.body.classList.add("nav-hidden")}catch(e){if(window.innerWidth<=760)document.body.classList.add("nav-hidden")}})();
 
 /* Live prices: Groww Cloud script -> Supabase live_prices -> inga realtime */
-const livePriceMap={};
+/* livePriceMap file top-la declare panniyaachu */
 function renderLiveTicker(){
   const el=document.getElementById("liveTickerBody"); if(!el) return;
   const rows=Object.values(livePriceMap).sort((a,b)=>a.symbol.localeCompare(b.symbol));
@@ -561,14 +568,260 @@ async function fetchLivePrices(){
   if(!supabaseClient) return;
   const {data,error}=await supabaseClient.from("live_prices").select("*");
   if(error||!data) return;
-  data.forEach(r=>livePriceMap[r.symbol]=r);
+  data.forEach(r=>{livePriceMap[r.symbol]=r; recordTick(r);});
   renderLiveTicker(); if(typeof renderStrategyDetail==="function") renderStrategyDetail();
 }
 function initLivePrices(){
   fetchLivePrices();
   supabaseClient.channel("live_prices_feed")
     .on("postgres_changes",{event:"*",schema:"public",table:"live_prices"},payload=>{
-      if(payload.new?.symbol){livePriceMap[payload.new.symbol]=payload.new;renderLiveTicker();}
+      if(payload.new?.symbol){livePriceMap[payload.new.symbol]=payload.new;recordTick(payload.new);renderLiveTicker();}
     }).subscribe();
   setInterval(fetchLivePrices,5000);
 }
+
+/* ============================================================
+   V14 LIVE CHART — Groww maari candlestick chart
+   Data honesty: live_prices table-la latest price mattum dhaan
+   irukku, history illa. Chart page open-la irukkum bodhu varum
+   ticks vachu uruvaagum; innaiku ticks localStorage-la save
+   aagum (refresh pannalum pogadhu). History invent pannaadhu,
+   volume kaattaadhu (feed-la volume illa).
+   ============================================================ */
+/* chart state vars file top-la declare panniyaachu (TDZ avoid panna) */
+
+function istDateStr(ts){
+  return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(ts));
+}
+function istTimeStr(ts,secs){
+  return new Date(ts).toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata",hour12:false,hour:"2-digit",minute:"2-digit",...(secs?{second:"2-digit"}:{})});
+}
+function tickStoreKey(sym){ return "algoTicks_"+istDateStr(Date.now())+"_"+sym; }
+function loadChartTicks(){
+  ["NIFTYBEES","GOLDBEES"].forEach(sym=>{
+    try{
+      const arr=JSON.parse(localStorage.getItem(tickStoreKey(sym))||"[]");
+      if(Array.isArray(arr)) chartTicks[sym]=arr.filter(t=>Array.isArray(t)&&isFinite(t[0])&&isFinite(t[1])&&t[1]>0);
+    }catch(e){ chartTicks[sym]=[]; }
+    // pazhaya naal tick keys clean pannu (storage perusa aagaama)
+    try{
+      const today=tickStoreKey(sym);
+      Object.keys(localStorage).filter(k=>k.startsWith("algoTicks_")&&k.endsWith("_"+sym)&&k!==today)
+        .forEach(k=>localStorage.removeItem(k));
+    }catch(e){}
+  });
+}
+function saveChartTicks(){
+  if(chartSaveTimer) return;
+  chartSaveTimer=setTimeout(()=>{
+    chartSaveTimer=null;
+    ["NIFTYBEES","GOLDBEES"].forEach(sym=>{
+      try{ localStorage.setItem(tickStoreKey(sym),JSON.stringify(chartTicks[sym].slice(-25000))); }catch(e){}
+    });
+  },1500);
+}
+function recordTick(row){
+  if(!row||!chartTicks[row.symbol]) return;
+  const price=Number(row.price), ts=new Date(row.updated_at).getTime();
+  if(!isFinite(price)||price<=0||!isFinite(ts)) return;
+  if(istDateStr(ts)!==istDateStr(Date.now())){ updateChartHead(); return; } // pazhaya naal last price — innaiku chart-la podaatha
+  const arr=chartTicks[row.symbol], last=arr[arr.length-1];
+  if(last&&ts<=last[0]){ updateChartHead(); return; }  // duplicate / pazhaya tick
+  arr.push([ts,price]);
+  if(arr.length>25000) arr.splice(0,arr.length-25000);
+  saveChartTicks();
+  updateChartHead();
+  if(row.symbol===chartSymbol&&currentRoute()==="chart") queueChartDraw();
+}
+function queueChartDraw(){
+  if(chartDrawQueued) return; chartDrawQueued=true;
+  requestAnimationFrame(()=>{ chartDrawQueued=false; drawLiveChart(); });
+}
+window.setChartSymbol=function(sym){
+  chartSymbol=sym;
+  ["NIFTYBEES","GOLDBEES"].forEach(s=>{const b=document.getElementById("chartSym"+s);if(b)b.classList.toggle("active",s===sym);});
+  updateChartHead(); drawLiveChart();
+};
+window.setChartTf=function(min){
+  chartTfMin=min;
+  [1,5,15].forEach(m=>{const b=document.getElementById("chartTf"+m);if(b)b.classList.toggle("active",m===min);});
+  drawLiveChart();
+};
+window.setChartType=function(t){
+  chartType=t;
+  const c=document.getElementById("chartTypeCandle"),l=document.getElementById("chartTypeLine");
+  if(c)c.classList.toggle("active",t==="candle"); if(l)l.classList.toggle("active",t==="line");
+  drawLiveChart();
+};
+function buildCandles(sym,tfMin){
+  const bucketMs=tfMin*60000, map=new Map();
+  for(const [ts,p] of chartTicks[sym]){
+    const k=Math.floor(ts/bucketMs)*bucketMs;
+    const c=map.get(k);
+    if(!c) map.set(k,{t:k,o:p,h:p,l:p,c:p});
+    else{ c.h=Math.max(c.h,p); c.l=Math.min(c.l,p); c.c=p; }
+  }
+  return [...map.values()].sort((a,b)=>a.t-b.t);
+}
+function chartOpenTrades(sym){
+  try{
+    return state.entries.filter(e=>e.kind==="trade"&&e.instrument===sym&&e.entryPrice!=null&&e.exitPrice==null);
+  }catch(e){ return []; }
+}
+function updateChartHead(){
+  const nameEl=document.getElementById("chartSymbolName"); if(!nameEl) return;
+  const row=livePriceMap[chartSymbol];
+  const ticks=chartTicks[chartSymbol];
+  nameEl.textContent=chartSymbol;
+  const priceEl=document.getElementById("chartPrice"), chEl=document.getElementById("chartChange"),
+        stEl=document.getElementById("chartStatus"), ohEl=document.getElementById("chartOhlc"),
+        cardsEl=document.getElementById("chartCards");
+  const lastTick=ticks[ticks.length-1];
+  const price=row?Number(row.price):(lastTick?lastTick[1]:null);
+  if(priceEl) priceEl.textContent=price!=null?"₹"+price.toFixed(2):"₹—";
+  if(chEl){
+    if(ticks.length>1&&price!=null){
+      const first=ticks[0][1], diff=price-first, pct=first?diff/first*100:0;
+      chEl.textContent=(diff>=0?"▲ +":"▼ ")+diff.toFixed(2)+" ("+(diff>=0?"+":"")+pct.toFixed(2)+"%) innaiku first tick-la irundhu";
+      chEl.className="chart-change "+(diff>=0?"pos":"neg");
+    }else{ chEl.textContent=""; chEl.className="chart-change"; }
+  }
+  if(stEl){
+    if(!row) stEl.textContent=ticks.length
+      ? "⏸️ Last tick "+istTimeStr(ticks[ticks.length-1][0],true)+" IST • Feed wait — market time-la (9:15 AM – 3:30 PM) second-second price varum."
+      : "⏳ Feed connect aagudhu… market time-la (9:15 AM – 3:30 PM) second-second price varum.";
+    else{
+      const ageSec=Math.max(0,Math.round((Date.now()-new Date(row.updated_at).getTime())/1000));
+      stEl.textContent=ageSec<=20
+        ? "🟢 LIVE • "+istTimeStr(new Date(row.updated_at).getTime(),true)+" IST • second-second update aagudhu"
+        : "⏸️ Last price "+istTimeStr(new Date(row.updated_at).getTime(),true)+" IST ("+istDateStr(new Date(row.updated_at).getTime())+") • Market closed illa feed wait — pudhu candle varadhu";
+    }
+  }
+  const candles=buildCandles(chartSymbol,chartTfMin);
+  const lastC=candles[candles.length-1];
+  if(ohEl){
+    ohEl.innerHTML=lastC
+      ? `<span>${chartTfMin}m candle <b>${istTimeStr(lastC.t)}</b></span><span>O <b>₹${lastC.o.toFixed(2)}</b></span><span>H <b class="pos">₹${lastC.h.toFixed(2)}</b></span><span>L <b class="neg">₹${lastC.l.toFixed(2)}</b></span><span>C <b>₹${lastC.c.toFixed(2)}</b></span>`
+      : "<span>Innaiku innum tick varala — market open aana candle start aagum.</span>";
+  }
+  if(cardsEl){
+    const prices=ticks.map(t=>t[1]);
+    const hi=prices.length?Math.max(...prices):null, lo=prices.length?Math.min(...prices):null;
+    const open=chartOpenTrades(chartSymbol);
+    cardsEl.innerHTML=[
+      ["Innaiku high (ticks)",hi!=null?"₹"+hi.toFixed(2):"—"],
+      ["Innaiku low (ticks)",lo!=null?"₹"+lo.toFixed(2):"—"],
+      ["Ticks collect aachu",ticks.length+(ticks.length?" • "+istTimeStr(ticks[0][0])+" la irundhu":"")],
+      ["Candles ("+chartTfMin+"m)",candles.length],
+      ["Open paper trade",open.length?open.map(e=>strategyName(e.strategyId)+" entry ₹"+e.entryPrice).join(", "):"Illa"]
+    ].map(([k,v])=>`<div class="card"><span>${k}</span><b>${esc(String(v))}</b></div>`).join("");
+  }
+}
+function drawLiveChart(){
+  const c=document.getElementById("liveChart"); if(!c) return;
+  updateChartHead();
+  const wrapW=c.clientWidth||c.parentElement?.clientWidth||0;
+  if(wrapW<50) return; // page hidden — route open aana showPage thirumba draw pannum
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const cssH=window.innerWidth<=760?300:380;
+  c.style.height=cssH+"px";
+  c.width=Math.round(wrapW*dpr); c.height=Math.round(cssH*dpr);
+  const ctx=c.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+  const W=wrapW,H=cssH,padL=8,padR=64,padT=14,padB=26;
+  const plotW=W-padL-padR, plotH=H-padT-padB;
+  ctx.clearRect(0,0,W,H);
+  const candles=buildCandles(chartSymbol,chartTfMin).slice(-90); // last 90 candles — phone-la clear-aa theriyum
+  const legend=document.getElementById("chartLegend");
+  const row=livePriceMap[chartSymbol];
+  const lastPrice=row?Number(row.price):(candles.length?candles[candles.length-1].c:null);
+  // open paper trade lines (entry / SL / target)
+  const lines=[];
+  chartOpenTrades(chartSymbol).forEach(e=>{
+    lines.push({p:e.entryPrice,label:"Entry ₹"+Number(e.entryPrice).toFixed(2),color:"#ca8a04",dash:[6,4]});
+    if(e.stopLoss!=null) lines.push({p:e.stopLoss,label:"SL ₹"+Number(e.stopLoss).toFixed(2),color:"#e11d48",dash:[3,4]});
+    if(e.target!=null) lines.push({p:e.target,label:"Target ₹"+Number(e.target).toFixed(2),color:"#0d9488",dash:[3,4]});
+  });
+  if(legend){
+    legend.innerHTML=(lines.length
+      ? lines.map(l=>`<span class="cl-item"><span class="cl-line" style="background:${l.color}"></span>${esc(l.label)}</span>`).join("")
+      : "<span class=\"muted\">Open paper trade illa — entry / SL / target line varadhu.</span>")
+      +"<span class=\"cl-item\"><span class=\"cl-line\" style=\"background:#0d9488\"></span>Up candle</span><span class=\"cl-item\"><span class=\"cl-line\" style=\"background:#e11d48\"></span>Down candle</span>";
+  }
+  if(!candles.length){
+    ctx.fillStyle="#5b6f74"; ctx.font="600 15px Inter,sans-serif"; ctx.textAlign="center";
+    ctx.fillText("Innaiku innum live tick varala bro 📉",W/2,H/2-12);
+    ctx.font="13px Inter,sans-serif";
+    ctx.fillText(lastPrice!=null?"Last price ₹"+lastPrice.toFixed(2)+" • Market open aana (9:15 AM) candle start aagum":"Market open aana (9:15 AM – 3:30 PM) inga candle varum",W/2,H/2+14);
+    ctx.textAlign="left";
+    return;
+  }
+  let min=Math.min(...candles.map(x=>x.l)), max=Math.max(...candles.map(x=>x.h));
+  lines.forEach(l=>{ if(l.p>min*0.97&&l.p<max*1.03){min=Math.min(min,l.p);max=Math.max(max,l.p);} });
+  if(lastPrice!=null){min=Math.min(min,lastPrice);max=Math.max(max,lastPrice);}
+  if(max-min<0.05){max+=0.05;min-=0.05;}
+  const pad=(max-min)*0.08; max+=pad; min-=pad;
+  const y=p=>padT+(max-p)/(max-min)*plotH;
+  const n=candles.length, slot=plotW/Math.max(n,1);
+  const x=i=>padL+slot*(i+0.5);
+  // grid + price labels
+  ctx.font="11px Inter,sans-serif";
+  for(let g=0;g<=4;g++){
+    const p=min+(max-min)*g/4, yy=y(p);
+    ctx.strokeStyle="rgba(13,148,136,.13)"; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(padL,yy); ctx.lineTo(padL+plotW,yy); ctx.stroke();
+    ctx.fillStyle="#5b6f74"; ctx.fillText("₹"+p.toFixed(2),padL+plotW+7,yy+4);
+  }
+  // time labels (max ~6)
+  ctx.fillStyle="#5b6f74";
+  const step=Math.max(1,Math.ceil(n/6));
+  let lastLblX=-999;
+  candles.forEach((cd,i)=>{
+    if(i%step!==0&&i!==n-1) return;
+    const lx=Math.max(padL,Math.min(x(i)-14,padL+plotW-34));
+    if(lx-lastLblX<44) return; // label overlap venaam
+    lastLblX=lx; ctx.fillText(istTimeStr(cd.t),lx,H-8);
+  });
+  if(chartType==="line"){
+    ctx.beginPath();
+    candles.forEach((cd,i)=>{ i?ctx.lineTo(x(i),y(cd.c)):ctx.moveTo(x(i),y(cd.c)); });
+    ctx.strokeStyle="#0d9488"; ctx.lineWidth=2.4; ctx.lineJoin="round"; ctx.stroke();
+    ctx.lineTo(x(n-1),padT+plotH); ctx.lineTo(x(0),padT+plotH); ctx.closePath();
+    ctx.fillStyle="rgba(20,184,166,.14)"; ctx.fill();
+  }else{
+    const bw=Math.max(2,Math.min(16,slot*0.62));
+    candles.forEach((cd,i)=>{
+      const up=cd.c>=cd.o, col=up?"#0d9488":"#e11d48", cx=x(i);
+      ctx.strokeStyle=col; ctx.lineWidth=1.4;
+      ctx.beginPath(); ctx.moveTo(cx,y(cd.h)); ctx.lineTo(cx,y(cd.l)); ctx.stroke();
+      const top=y(Math.max(cd.o,cd.c)), bot=y(Math.min(cd.o,cd.c));
+      ctx.fillStyle=col;
+      ctx.fillRect(cx-bw/2,top,bw,Math.max(1.6,bot-top));
+    });
+  }
+  // entry / SL / target lines
+  lines.forEach(l=>{
+    if(l.p<min||l.p>max) return;
+    ctx.strokeStyle=l.color; ctx.lineWidth=1.4; ctx.setLineDash(l.dash);
+    ctx.beginPath(); ctx.moveTo(padL,y(l.p)); ctx.lineTo(padL+plotW,y(l.p)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=l.color; ctx.font="700 11px Inter,sans-serif";
+    ctx.fillText(l.label,padL+6,y(l.p)-5);
+    ctx.font="11px Inter,sans-serif";
+  });
+  // last price dashed line + tag
+  if(lastPrice!=null&&lastPrice>=min&&lastPrice<=max){
+    const yy=y(lastPrice);
+    ctx.strokeStyle="#eab308"; ctx.lineWidth=1.6; ctx.setLineDash([7,5]);
+    ctx.beginPath(); ctx.moveTo(padL,yy); ctx.lineTo(padL+plotW,yy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle="#eab308";
+    const tag="₹"+lastPrice.toFixed(2);
+    ctx.fillRect(padL+plotW+2,yy-10,58,20);
+    ctx.fillStyle="#102a2e"; ctx.font="800 11.5px Inter,sans-serif";
+    ctx.fillText(tag,padL+plotW+7,yy+4);
+  }
+}
+loadChartTicks();
+window.addEventListener("resize",()=>{ if(currentRoute()==="chart") queueChartDraw(); });
+setInterval(()=>{ if(currentRoute()==="chart") updateChartHead(); },10000);
+/* V14-LIVE-CHART */
