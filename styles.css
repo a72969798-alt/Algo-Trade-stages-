@@ -748,3 +748,19 @@ button{white-space:normal}
   .chart-price{font-size:32px}
   .seg button{font-size:12.5px;padding:10px 5px}
 }
+
+/* V15 strategy detail live chart + apply panel */
+#strategyChart{display:block;width:100%;height:340px;background:linear-gradient(180deg,#ffffff,#f7fbfb);border:1px solid var(--border);border-radius:14px;margin-top:10px}
+.strat-chart-top{align-items:center}
+.strat-price{font-size:clamp(28px,5vw,38px)}
+.apply-panel{margin-top:12px;display:flex;flex-direction:column;gap:9px}
+.apply-row{padding:12px 14px;border-radius:13px;background:#f0fdfa;border:1px solid #99e5da;line-height:1.6;font-size:14.5px;overflow-wrap:break-word}
+.apply-row:nth-child(2){background:#fffbeb;border-color:#f5d90a}
+.apply-row:nth-child(3){background:#faf5ff;border-color:#d8b4fe}
+@media(max-width:760px){
+  #strategyChart{height:280px}
+  .strat-chart-top{flex-direction:column;align-items:stretch;gap:11px}
+  .strat-chart-top .seg{width:100%}
+  .strat-chart-top .seg button{flex:1}
+  .apply-row{font-size:13.5px;padding:11px 12px}
+}

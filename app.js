@@ -1,14 +1,312 @@
+/* V15: real 16 strategies — Muse platform (algo-strategy-test-platform) getdashboard 29 Dec 2026 exact copy */
+const REAL_STRATEGIES=[
+ {
+  "id": 1,
+  "name": "Ajai Algo",
+  "version": "V1",
+  "type": "ETF Confirmation Swing",
+  "instruments": "NIFTYBEES / GOLDBEES",
+  "timeframe": "Daily check 9:45 AM apram",
+  "capital": 50000,
+  "maxRisk": 1000,
+  "targetR": 1.5,
+  "maxQty": "Position max Rs 30,000, qty risk-based, 1 trade/day",
+  "testGoalDays": 40,
+  "status": "testing",
+  "source": "mine",
+  "parentId": null,
+  "entryRule": "NIFTYBEES level-ku mela hold + Nifty confirm, illa GOLDBEES level-ku mela hold. Rendume confirm aanaalum onnu dhaan choose pannanum. Entry-ku munnadi stop loss, target, qty, risk ezhudhanum. Level-ku keela irundha NO TRADE.",
+  "exitRule": "Target minimum 1.5R. Stop loss illa target, edhu first varudho adhu exit. Naduvula emotion-la rule maatha koodadhu. Loss apram revenge trade venaam.",
+  "notes": "29 Dec 2026 Ajai paper capital Rs 50,000 aakinaaru (paper only). Max risk Rs 1,000 (2%), position max Rs 30,000. First 40 trading days rules maatha koodadhu."
+ },
+ {
+  "id": 2,
+  "name": "Ajai Algo",
+  "version": "V2",
+  "type": "3 Filter Confirmation",
+  "instruments": "NIFTYBEES / GOLDBEES",
+  "timeframe": "15m structure, 5m trigger, 9:45-11:30",
+  "capital": 50000,
+  "maxRisk": 1000,
+  "targetR": 2,
+  "maxQty": "Position max Rs 30,000, qty risk-based, 1 trade/day",
+  "testGoalDays": 40,
+  "status": "testing",
+  "source": "mine",
+  "parentId": null,
+  "entryRule": "Filter 1 Direction: level-ku mela price + Nifty confirm. Filter 2: 15 min higher high + higher low, level hold; 30 nimishathula level 2 time cross panna sideways chop, no trade. Filter 3: 5 min candle level-ku mela close, adutha candle hold; chase panna koodadhu, retest varattum. Score 6-la 5 illa 6 vandha dhaan paper entry (direction, level hold, 15m structure, 5m trigger, time, 2R).",
+  "exitRule": "Stop loss breakout candle low-ku keela illa level-ku keela chinna buffer. Target 2R. 1R profit vandha SL entry price-ku maathu (breakeven). Exit: target / SL / 3:15 PM. Kill switch: 2 naal continuous SL-na adutha naal observation mattum; week loss Rs 3,000-na andha week stop.",
+  "notes": "29 Dec 2026 paper capital Rs 50,000 (Ajai instruction, paper only), max risk Rs 1,000 (2%), position max Rs 30,000. Daily level = previous trading day high. Filters, score, 2R same. V1/V2/V3 separate test."
+ },
+ {
+  "id": 3,
+  "name": "Ajai Algo V3 – Daily Opportunity",
+  "version": "V3",
+  "type": "Breakout + Pullback",
+  "instruments": "NIFTYBEES, GOLDBEES",
+  "timeframe": "15m structure, 5m trigger",
+  "capital": 50000,
+  "maxRisk": 1000,
+  "targetR": 1.5,
+  "maxQty": "Position max Rs 30,000, qty risk-based, 1 trade/day",
+  "testGoalDays": 40,
+  "status": "testing",
+  "source": "mine",
+  "parentId": null,
+  "entryRule": "Paper only. Daily one trade target, forced trade illa. Moonu check window: 9:45, 11:30, 1:30 IST. Setup A Breakout: price previous day high cross panni 5m candle close above + next candle hold, NIFTYBEES-na Nifty-um previous day high mela. Setup B Pullback: day trend up (price previous day close mela, higher high higher low), price support/VWAP kitta pullback vandhu 5m bullish close confirm aana entry. Rendu setup-la edhu first confirm aagudho adhu mattum, oru naal oru trade. Rendum confirm aagala-na NO TRADE, force panna koodadhu. No-chase level +0.3% mela entry illa.",
+  "exitRule": "Stop loss entry candle low keela illa support keela, max risk Rs 1,000. Target 1.5R. 1R profit vandha stop entry-ku move. Exit target / stop / 3:15 PM edhu first. 2 stop-loss day continuous-na next day observation only. Week loss Rs 3,000 vandha week stop.",
+  "notes": "29 Dec 2026 paper capital Rs 50,000 (Ajai instruction, paper only), max risk Rs 1,000 (2%), position max Rs 30,000. Confirm illana NO TRADE. 40 trading days paper test apram dhaan work aagudha theriyum."
+ },
+ {
+  "id": 4,
+  "name": "MrCandle Day Open + First 5m Candle",
+  "version": "MC1",
+  "type": "Opening Candle Trend",
+  "instruments": "NIFTYBEES, GOLDBEES",
+  "timeframe": "5m opening candle, 9:45 check",
+  "capital": 50000,
+  "maxRisk": 1000,
+  "targetR": 2,
+  "maxQty": "Position max Rs 30,000, qty risk-based, 1 trade/day",
+  "testGoalDays": 40,
+  "status": "testing",
+  "source": "mine",
+  "parentId": null,
+  "entryRule": "Paper only. Day open + first 5m candle (9:15-9:20) high/low mark pannu. Price day open mela, first 5m candle bullish close, apram 5m candle opening high mela close + next candle hold aana entry. NIFTYBEES-na Nifty-um day open mela. Opening range romba perusu (risk >Rs1000 qty adjust mudiyala) illa price day open keela-na NO TRADE.",
+  "exitRule": "SL opening candle low keela illa entry candle low keela, edhu kitta. Target 2R. 1R vandha SL entry-ku. Exit target/SL/3:15PM. Week loss Rs3,000-na week stop.",
+  "notes": "Source: Mr Candle Academy video 'How to Identify Stock Market Trends Using Day Open and the First 5-Minute Opening Candle?' youtube DfCb0rs19uU. Description evidence: day open, opening candle high/low, ORB, confirmation. Rules Ajai paper test-ku adapt panniyadhu, channel exact rules transcript-la verify pannala."
+ },
+ {
+  "id": 5,
+  "name": "MrCandle Level Forwarding",
+  "version": "MC2",
+  "type": "Level Forwarding",
+  "instruments": "NIFTYBEES, GOLDBEES",
+  "timeframe": "15m level, 5m trigger",
+  "capital": 50000,
+  "maxRisk": 1000,
+  "targetR": 2,
+  "maxQty": "Position max Rs 30,000, qty risk-based, 1 trade/day",
+  "testGoalDays": 40,
+  "status": "testing",
+  "source": "mine",
+  "parentId": null,
+  "entryRule": "Paper only. Previous important level (prev day high / swing high) mark pannu, adha inniki chart-ku forward pannu. Price forwarded level mela 5m close + retest-la level support-aa hold + bullish candle close aana entry. Level keela close aana illa retest fail-na NO TRADE. No-chase level+0.3% mela entry illa.",
+  "exitRule": "SL forwarded level keela chinna buffer. Target 2R illa next forwarded level. 1R vandha SL entry-ku. Exit target/SL/3:15PM. Week loss Rs3,000-na stop.",
+  "notes": "Source: 'Level Forwarding Strategy' youtube erYc3KCvaaY. Description: important levels, candlestick movements, market structure, previous level to forwarded level. Paper adapt, transcript verify pannala."
+ },
+ {
+  "id": 6,
+  "name": "MrCandle Swing Block",
+  "version": "MC3",
+  "type": "Swing Block Structure",
+  "instruments": "NIFTYBEES, GOLDBEES",
+  "timeframe": "15m swing, 5m trigger",
+  "capital": 50000,
+  "maxRisk": 1000,
+  "targetR": 2,
+  "maxQty": "Position max Rs 30,000, qty risk-based, 1 trade/day",
+  "testGoalDays": 40,
+  "status": "testing",
+  "source": "mine",
+  "parentId": null,
+  "entryRule": "Paper only, over-trading venaam: oru naal oru quality setup mattum. 15m swing high/low mark pannu. Price swing high mela 5m close, pullback swing block zone-la hold, bullish confirmation candle close aana entry. Swing structure sideways/unclear-na NO TRADE.",
+  "exitRule": "SL swing low / block zone keela. Target 2R. 1R vandha SL entry-ku. Exit target/SL/3:15PM. 2 SL continuous-na next day observation. Week loss Rs3,000-na stop.",
+  "notes": "Source: 'STOP Over-Trading | SWING BLOCK Technique' youtube VCVU-inPVbE + short 'First 5 minutes 3 Swing Blocks'. Description: swing high/low, market structure, quality setups, trade less. Paper adapt, transcript verify pannala."
+ },
+ {
+  "id": 7,
+  "name": "MrCandle Clean Breakout (Open Candle)",
+  "version": "MC4",
+  "type": "Clean vs Rejection Breakout",
+  "instruments": "NIFTYBEES, GOLDBEES",
+  "timeframe": "5m candle close",
+  "capital": 50000,
+  "maxRisk": 1000,
+  "targetR": 2,
+  "maxQty": "Position max Rs 30,000, qty risk-based, 1 trade/day",
+  "testGoalDays": 40,
+  "status": "testing",
+  "source": "mine",
+  "parentId": null,
+  "entryRule": "Paper only. Open candle / level breakout clean-aa irukkanum: 5m candle body level mela close, upper wick chinna, next candle hold. Wick mattum mela poi close level keela-na rejection breakout = NO TRADE. Clean close + hold illana entry illa.",
+  "exitRule": "SL breakout candle low keela. Target 2R. 1R vandha SL entry-ku. Candle close thirumba level keela-na exit. Exit target/SL/3:15PM.",
+  "notes": "Source: 'OPEN CANDLE: CLEAN BREAKOUT vs REJECTION BREAKOUT' channel video (title/thumbnail evidence). Paper adapt: clean close only, rejection no-trade. Transcript verify pannala."
+ },
+ {
+  "id": 8,
+  "name": "MrCandle First Swing Structure",
+  "version": "MC5",
+  "type": "Swing Structure Direction",
+  "instruments": "NIFTYBEES, GOLDBEES",
+  "timeframe": "15m structure, 5m trigger",
+  "capital": 50000,
+  "maxRisk": 1000,
+  "targetR": 2,
+  "maxQty": "Position max Rs 30,000, qty risk-based, 1 trade/day",
+  "testGoalDays": 40,
+  "status": "testing",
+  "source": "mine",
+  "parentId": null,
+  "entryRule": "Paper only. First swing vachu direction: 15m higher high + higher low = up direction mattum long. Pullback higher low kitta vandhu 5m bullish close confirm aana entry. Lower high/lower low illa structure unclear-na NO TRADE (short illa).",
+  "exitRule": "SL higher low keela. Target 2R illa previous swing high. 1R vandha SL entry-ku. Exit target/SL/3:15PM. Week loss Rs3,000-na stop.",
+  "notes": "Source: 'First Swing / SwingStructure Explained' channel video title evidence. Paper adapt HH/HL long only. Transcript verify pannala."
+ },
+ {
+  "id": 9,
+  "name": "MrCandle Combo Candle Above Open",
+  "version": "MC6",
+  "type": "Combo Candle / Candle Reading",
+  "instruments": "NIFTYBEES, GOLDBEES",
+  "timeframe": "15m combo, 5m confirm",
+  "capital": 50000,
+  "maxRisk": 1000,
+  "targetR": 1.5,
+  "maxQty": "Position max Rs 30,000, qty risk-based, 1 trade/day",
+  "testGoalDays": 40,
+  "status": "testing",
+  "source": "mine",
+  "parentId": null,
+  "entryRule": "Paper only. Candle position ABOVE OPEN: price day open mela, 15m combo (2-3 candle serthu) bullish body, wick rejection keela, momentum up. Apram 5m candle combo high mela close aana entry. Inside/equal/below open-na NO TRADE.",
+  "exitRule": "SL combo candle low keela. Target 1.5R. 1R vandha SL entry-ku. Exit target/SL/3:15PM. Week loss Rs3,000-na stop.",
+  "notes": "Sources: 'Candlestick Reading Process' youtube TldAIUndY58 description (above/inside/equal/below open, body strength, wick rejection) + 'Combo Candles / Candle Tricks' title. Paper adapt, transcript verify pannala."
+ },
+ {
+  "id": 10,
+  "name": "MrCandle Level Mark + Candle Apply",
+  "version": "MC7",
+  "type": "Level + Candle Confirmation",
+  "instruments": "NIFTYBEES, GOLDBEES",
+  "timeframe": "15m level, 5m candle",
+  "capital": 50000,
+  "maxRisk": 1000,
+  "targetR": 2,
+  "maxQty": "Position max Rs 30,000, qty risk-based, 1 trade/day",
+  "testGoalDays": 40,
+  "status": "testing",
+  "source": "mine",
+  "parentId": null,
+  "entryRule": "Paper only. Support/resistance level mark pannu (prev day high/low, swing level). Price support level kitta vandhu bullish rejection candle (long lower wick, close level mela) + next 5m candle high break close aana entry. Level-la candle confirmation illana NO TRADE.",
+  "exitRule": "SL rejection candle low keela. Target 2R illa resistance level. 1R vandha SL entry-ku. Exit target/SL/3:15PM. Week loss Rs3,000-na stop.",
+  "notes": "Source: 'LEVEL eppadi MARK pannanum? CANDLE eppadi APPLY pannanum? Price Action Tamil' channel title evidence (123K views). Paper adapt level+candle confirmation. Transcript verify pannala."
+ },
+ {
+  "id": 11,
+  "name": "Stonkzz Trend Pullback Candle-Close SL (Adapted)",
+  "version": "ST1",
+  "type": "Trend Pullback Adapted",
+  "instruments": "NIFTYBEES, GOLDBEES",
+  "timeframe": "15m trend, 5m pullback, 9:45-13:00",
+  "capital": 50000,
+  "maxRisk": 1000,
+  "targetR": 2,
+  "maxQty": "Position max Rs 30,000, qty risk-based, 1 trade/day",
+  "testGoalDays": 40,
+  "status": "testing",
+  "source": "mine",
+  "parentId": null,
+  "entryRule": "Paper only, adapted (options system illa). 15m trend up: higher high + higher low, price prev day close mela. Pullback support/VWAP kitta vandhu 5m bullish candle close confirm aana entry, 13:00-ku apram pudhu entry illa (afternoon losses filter). Sideways (level 30 min-la 2 time cross) illa trend unclear-na NO TRADE.",
+  "exitRule": "SL candle-close basis: 5m candle SL level keela CLOSE aana dhaan exit (wick touch mattum exit illa), aana max loss Rs1,000 cross aana immediate exit. Target 2R, 1R vandha SL entry-ku. Exit target/SL-close/3:15PM. Week loss Rs3,000-na stop.",
+  "notes": "Source: Stonkzz 'The Brutal Truth About Algo Trading in 2026!' youtube GNU-6_8Mk8A, transcript notes padichadhu. Original index options-buying lakh-capital system Ajai-ku suitable illa, install pannala. Core rules mattum adapt: trend+pullback, sideways avoid, candle-close SL, afternoon entry block. Paper test dhaan, profit claim illa."
+ },
+ {
+  "id": 12,
+  "name": "Stonkzz Momentum Selection Stronger ETF (Adapted)",
+  "version": "ST2",
+  "type": "Momentum Selection Adapted",
+  "instruments": "NIFTYBEES, GOLDBEES",
+  "timeframe": "9:45 selection, 5m trigger",
+  "capital": 50000,
+  "maxRisk": 1000,
+  "targetR": 1.5,
+  "maxQty": "Position max Rs 30,000, qty risk-based, 1 trade/day",
+  "testGoalDays": 40,
+  "status": "testing",
+  "source": "mine",
+  "parentId": null,
+  "entryRule": "Paper only, adapted. 9:45-la NIFTYBEES vs GOLDBEES prev close-la irundhu % strong edhu-nu paaru, strong instrument mattum select pannu. Adhu prev day high mela 5m close + hold aana entry. Rendum weak (prev close keela) illa rendu equal strength-na NO TRADE. No-chase +0.3% mela entry illa.",
+  "exitRule": "SL entry candle low keela, max risk Rs1,000. Target 1.5R, 1R vandha SL entry-ku. Exit target/SL/3:15PM. Week loss Rs3,000-na stop.",
+  "notes": "Source: Stonkzz 'Intraday Trading A to Z in Tamil | Stock Selection, Entry & Stop Loss' youtube 25YYLfgI0Kk description evidence (high-momentum stock selection framework). Stock selection-a rendu ETF-la strong select panna adapt panniyadhu. Transcript verify pannala, paper test dhaan."
+ },
+ {
+  "id": 13,
+  "name": "Stonkzz Trend-Day Regime Filter (Adapted)",
+  "version": "ST3",
+  "type": "Market Regime Filter Adapted",
+  "instruments": "NIFTYBEES, GOLDBEES",
+  "timeframe": "15m regime, 5m trigger",
+  "capital": 50000,
+  "maxRisk": 1000,
+  "targetR": 2,
+  "maxQty": "Position max Rs 30,000, qty risk-based, 1 trade/day",
+  "testGoalDays": 40,
+  "status": "testing",
+  "source": "mine",
+  "parentId": null,
+  "entryRule": "Paper only, adapted. Market condition first: trend day confirm aana mattum trade (15m HH/HL, price day open + prev close rendu mela, range expand aagudhu). Sideways/flat/wild chop-na NO TRADE full day. Trend day-la prev day high breakout 5m close + hold entry.",
+  "exitRule": "SL breakout candle low keela, max risk Rs1,000. Target 2R, 1R vandha SL entry-ku. 15m candle thirumba day open keela close-na exit. Exit target/SL/3:15PM.",
+  "notes": "Sources: Stonkzz algo video GNU-6_8Mk8A market-condition analysis (sideways red, trend vs sideways filter) + 'Algo Investing for Beginners' regime filter description. Options/regime original adapt panniyadhu ETF-ku. Paper test dhaan, guarantee illa."
+ },
+ {
+  "id": 14,
+  "name": "Stonkzz Index Option Buying (Paper Adapted)",
+  "version": "ST4",
+  "type": "Index Options Buying Paper",
+  "instruments": "NIFTY weekly ATM CE/PE paper",
+  "timeframe": "15m trend, 5m trigger, 9:45-13:00",
+  "capital": 50000,
+  "maxRisk": 1000,
+  "targetR": 2,
+  "maxQty": "1 lot max, premium risk max Rs 1,000",
+  "testGoalDays": 40,
+  "status": "testing",
+  "source": "mine",
+  "parentId": null,
+  "entryRule": "PAPER ONLY, live order illa. Nifty 15m trend clear (HH/HL up-na ATM CE, LH/LL down-na ATM PE), price prev day high/low break + 5m candle close confirm. Sideways/chop-na NO TRADE. Entry premium publicly verifiable snapshot-la dhaan record pannanum; premium verify mudiyala-na incomplete/NO TRADE, guess panna koodadhu. Groww feed ippo NIFTYBEES/GOLDBEES mattum, option premium stream illa.",
+  "exitRule": "Premium SL: max 15 points illa Rs1,000 risk, edhu chinna-dho adhu (1 lot). Target 2R premium points. 1R vandha SL entry premium-ku. Sideways aana / premium decay fast-na quick exit. Exit target/SL/3:15PM, expiry day 2:30PM-kulla exit. Week loss Rs3,000-na stop.",
+  "notes": "Source: Stonkzz algo video GNU-6_8Mk8A Index Option family (options buying only, 3m/5m variants, sideways repeated SL, few large targets pay many SL). Ajai 29 Dec options paper-um venum-nu sonnaaru. Adapted 1 lot/Rs1,000 risk. Premium snapshot verify illana NO TRADE. Paper only."
+ },
+ {
+  "id": 15,
+  "name": "Stonkzz Ultimatum Intraday Premium (Paper Adapted)",
+  "version": "ST5",
+  "type": "Intraday Premium Buying Paper",
+  "instruments": "NIFTY weekly ATM CE/PE paper",
+  "timeframe": "Morning entry, same-day exit",
+  "capital": 50000,
+  "maxRisk": 1000,
+  "targetR": 1.5,
+  "maxQty": "1 lot max, premium risk max Rs 1,000",
+  "testGoalDays": 40,
+  "status": "testing",
+  "source": "mine",
+  "parentId": null,
+  "entryRule": "PAPER ONLY. Morning 9:45 check: Nifty day open mela + prev close mela trend-na ATM CE, day open keela + prev close keela-na ATM PE. First 15m range break 5m close confirm venum. Range ulla suthina sideways = NO TRADE. Premium snapshot verify aana mattum entry record; illana incomplete/NO TRADE, guess illa.",
+  "exitRule": "Same-day exit only, overnight hold illa. Premium SL max 15 points/Rs1,000 risk. Target 1.5R. Premium 30 min-la progress illana decay exit consider. Exit target/SL/3:15PM, expiry day 2:30PM.",
+  "notes": "Source: Stonkzz algo video Ultimatum Option family (intraday index premium, morning start evening end). Adapted paper 1 lot. Groww feed option premium stream pannala, snapshot verify dhaan. Paper only, live order illa."
+ },
+ {
+  "id": 16,
+  "name": "Stonkzz Zone Options Fewer Trades (Paper Adapted)",
+  "version": "ST6",
+  "type": "Zone Breakout Options Paper",
+  "instruments": "NIFTY weekly ATM CE/PE paper",
+  "timeframe": "15m zone, 5m trigger",
+  "capital": 50000,
+  "maxRisk": 1000,
+  "targetR": 2,
+  "maxQty": "1 lot max, 1 trade/day, risk Rs 1,000",
+  "testGoalDays": 40,
+  "status": "testing",
+  "source": "mine",
+  "parentId": null,
+  "entryRule": "PAPER ONLY, fewer quality trades. Clear zone (prev day high/low, swing zone) mark pannu. Nifty zone mela clean 5m close + hold-na ATM CE, zone keela clean close-na ATM PE. Zone ulla / rejection wick-na NO TRADE. Oru naal oru trade mattum. Premium snapshot verify illana incomplete/NO TRADE.",
+  "exitRule": "Premium SL max 15 points/Rs1,000. Target 2R, 1R vandha SL entry-ku. Nifty thirumba zone ulla close-na exit. Sideways/decay-na quick exit. Exit target/SL/3:15PM, expiry 2:30PM.",
+  "notes": "Source: Stonkzz algo video Zone Options family (fewer trades, brokerage concern). Adapted paper. Mr Candle option-selling innum skip dhaan (margin/capital), buying version mattum dhaan inga. Paper only."
+ }
+];
 const seed = {
-  strategies: [
-    {id:1,name:"Ajai Algo",version:"V1",type:"ETF Confirmation Swing",instruments:"NIFTYBEES / GOLDBEES",timeframe:"Daily check 9:45 AM apram",capital:50000,maxRisk:1000,targetR:1.5,maxQty:"Max position Rs 30,000, qty risk-based, oru naal 1 paper trade, 1 instrument",testGoalDays:40,status:"testing",source:"mine",parentId:null,
-     entryRule:"NIFTYBEES level-ku mela hold + Nifty confirm, illa GOLDBEES level-ku mela hold. Rendume confirm aanaalum onnu dhaan choose pannanum. Entry-ku munnadi stop loss, target, qty, risk ezhudhanum. Level-ku keela irundha NO TRADE.",
-     exitRule:"Target minimum 1.5R. Stop loss illa target, edhu first varudho adhu exit. Naduvula emotion-la rule maatha koodadhu. Loss apram revenge trade venaam.",
-     notes:"First 40 trading days rules maatha koodadhu. Apram data paathu keep / watch / remove decision."},
-    {id:2,name:"Ajai Algo",version:"V2",type:"3 Filter Confirmation",instruments:"NIFTYBEES / GOLDBEES",timeframe:"15 min structure + 5 min trigger, entry 9:45-11:30 AM",capital:50000,maxRisk:1000,targetR:2,maxQty:"Qty risk-based, max position Rs 30,000, oru naal 1 trade",testGoalDays:40,status:"testing",source:"mine",parentId:null,
-     entryRule:"Filter 1 Direction: level-ku mela price + Nifty confirm. Filter 2: 15 min higher high + higher low, level hold; 30 nimishathula level 2 time cross panna sideways chop, no trade. Filter 3: 5 min candle level-ku mela close, adutha candle hold; chase panna koodadhu, retest varattum. Score 6-la 5 illa 6 vandha dhaan paper entry (direction, level hold, 15m structure, 5m trigger, time, 2R).",
-     exitRule:"Stop loss breakout candle low-ku keela illa level-ku keela chinna buffer. Target 2R. 1R profit vandha SL entry price-ku maathu (breakeven). Exit: target / SL / 3:15 PM. Kill switch: 2 naal continuous SL-na adutha naal observation mattum; week loss Rs 3,000-na andha week stop.",
-     notes:"28 Dec 2026 restart: pazhaya fixed levels stale, ini daily level = previous trading day high. 28 Dec levels: NIFTYBEES 291.98, Nifty 25,496, GOLDBEES 103.25, no-chase NIFTYBEES 292.85 / GOLDBEES 103.56. Filters, score, 2R same; 29 Dec 2026-la irundhu paper capital Rs 50,000, max risk Rs 1,000. V1-um V2-um separate-aa test pannanum."}
-  ],
+  strategies: REAL_STRATEGIES.map(s=>({...s})),
   entries: [
     {id:1,strategyId:1,date:"2026-12-18",instrument:"NIFTYBEES",kind:"signal",signal:"no",score:null,priceAtCheck:292.62,entryPrice:null,entryTime:"08:28",exitPrice:null,exitTime:"",exitReason:"",stopLoss:null,target:null,qty:null,charges:0,marketCondition:"Sideways",emotion:"Calm",ruleFollowed:true,notes:"Pre-market check, 17 Dec close. Level 293.10-ku keela, V1 signal illa. V2 score 9:45 check apram dhaan."},
     {id:2,strategyId:1,date:"2026-12-18",instrument:"GOLDBEES",kind:"signal",signal:"no",score:null,priceAtCheck:103.04,entryPrice:null,entryTime:"08:28",exitPrice:null,exitTime:"",exitReason:"",stopLoss:null,target:null,qty:null,charges:0,marketCondition:"Sideways",emotion:"Calm",ruleFollowed:true,notes:"Pre-market check, 17 Dec close. Level 103.35-ku keela, V1 signal illa."},
@@ -29,11 +327,34 @@ let selectedStrategyId = null;
 let chartSymbol="NIFTYBEES", chartTfMin=1, chartType="candle";
 const chartTicks={NIFTYBEES:[],GOLDBEES:[]};
 let chartSaveTimer=null, chartDrawQueued=false;
+let stratChartSymbol=null; // strategy detail chart symbol (null = auto)
 const livePriceMap={};
 let supabaseClient = null, currentUser = null, applyingRemote = false;
 
+/* V15 migration: pazhaya state-la 5 template strategy mattum irundha, real 16-um
+   merge pannu. Trades/settings wipe aagaadhu; duplicate name+version varadhu.
+   Template strategy-ku entries irundha adhayum keep pannu (pudhu id), illana remove. */
+function migrateStrategies(s){
+  if(!s||!Array.isArray(s.strategies)) return s;
+  s.entries=Array.isArray(s.entries)?s.entries:[];
+  const key=x=>String(x.name||"").trim().toLowerCase()+"|"+String(x.version||"").trim().toLowerCase();
+  const canonByKey=new Map(REAL_STRATEGIES.map(x=>[key(x),x]));
+  const remap=new Map(), extras=[]; let nextExtra=1000;
+  for(const old of s.strategies){
+    const canon=canonByKey.get(key(old));
+    if(canon){ remap.set(old.id,canon.id); }
+    else if(s.entries.some(e=>e.strategyId==old.id)){
+      const nid=nextExtra++; remap.set(old.id,nid); extras.push({...old,id:nid});
+    }
+    // entries illadha pazhaya template seed -> remove (real 16 dhaan list-la varanum)
+  }
+  s.entries.forEach(e=>{ if(remap.has(e.strategyId)) e.strategyId=remap.get(e.strategyId); });
+  const oldStatus=new Map(s.strategies.filter(o=>canonByKey.has(key(o))).map(o=>[key(o),o.status]));
+  s.strategies=REAL_STRATEGIES.map(x=>({...x,status:oldStatus.get(key(x))||x.status})).concat(extras);
+  return s;
+}
 function loadLocal(){
-  try{ const s = JSON.parse(localStorage.getItem("algoWebsiteState")); if(s && s.strategies) return s; }catch(e){}
+  try{ const s = JSON.parse(localStorage.getItem("algoWebsiteState")); if(s && s.strategies) return migrateStrategies(s); }catch(e){}
   return structuredClone(seed);
 }
 function saveLocal(){ localStorage.setItem("algoWebsiteState", JSON.stringify(state)); }
@@ -93,6 +414,7 @@ function showPage(){
   if(route==="analysis") drawChart();
   if(route==="trades") drawTradeChart();
   if(route==="chart") drawLiveChart();
+  if(route==="strategies") drawStrategyChart();
 }
 window.addEventListener("hashchange",showPage);
 
@@ -164,7 +486,7 @@ function calcRisk(){
 
 // ---- V9: ovvoru strategy-kkum thani button + thani live performance view ----
 window.openStrategy=function(id){
-  selectedStrategyId=id;
+  selectedStrategyId=id; stratChartSymbol=null;
   renderStrategyDetail();
   const el=document.getElementById("strategyDetail");
   if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
@@ -217,9 +539,15 @@ function renderStrategyDetail(){
     <p><b>Exit rule:</b> ${esc(s.exitRule)}</p>
     <p>Capital ${money(s.capital)} • Max risk ${money(s.maxRisk)} • Target ${s.targetR}R • ${esc(s.maxQty)} • Test goal ${s.testGoalDays} days</p>
     <p class="muted">${esc(s.notes||"")}</p>
+    <h4>📈 Live Chart — indha strategy enga apply aagudhu?</h4>
+    <div id="stratChartBox"></div>
+    <canvas id="strategyChart" aria-label="Strategy live chart"></canvas>
+    <div class="chart-legend" id="stratChartLegend"></div>
+    <div id="stratApplyPanel"></div>
     <h4>Recent signal / trade log</h4>
     ${logHtml}
   </div>`;
+  drawStrategyChart();
 }
 
 function renderAll(){
@@ -536,11 +864,11 @@ window.signOut=async()=>{await supabaseClient.auth.signOut();};
 async function pullRemote(){
   const {data,error}=await supabaseClient.from("app_state").select("state").eq("user_id",currentUser.id).maybeSingle();
   if(error){setSync("Sync error: "+error.message);return;}
-  if(data?.state){applyingRemote=true;state=data.state;saveLocal();renderAll();applyingRemote=false;setSync("Supabase data load aachu ✓");}
+  if(data?.state){applyingRemote=true;state=migrateStrategies(data.state);saveLocal();renderAll();applyingRemote=false;setSync("Supabase data load aachu ✓");}
   else await saveState();
   supabaseClient.channel("app_state_"+currentUser.id)
     .on("postgres_changes",{event:"*",schema:"public",table:"app_state",filter:"user_id=eq."+currentUser.id},payload=>{
-      if(payload.new?.state){applyingRemote=true;state=payload.new.state;saveLocal();renderAll();applyingRemote=false;setSync("Vera device update vandhuruchu ✓");}
+      if(payload.new?.state){applyingRemote=true;state=migrateStrategies(payload.new.state);saveLocal();renderAll();applyingRemote=false;setSync("Vera device update vandhuruchu ✓");}
     }).subscribe();
 }
 
@@ -632,10 +960,14 @@ function recordTick(row){
   saveChartTicks();
   updateChartHead();
   if(row.symbol===chartSymbol&&currentRoute()==="chart") queueChartDraw();
+  if(currentRoute()==="strategies") queueChartDraw();
 }
 function queueChartDraw(){
   if(chartDrawQueued) return; chartDrawQueued=true;
-  requestAnimationFrame(()=>{ chartDrawQueued=false; drawLiveChart(); });
+  requestAnimationFrame(()=>{ chartDrawQueued=false;
+    if(currentRoute()==="chart") drawLiveChart();
+    if(currentRoute()==="strategies") drawStrategyChart();
+  });
 }
 window.setChartSymbol=function(sym){
   chartSymbol=sym;
@@ -825,3 +1157,172 @@ loadChartTicks();
 window.addEventListener("resize",()=>{ if(currentRoute()==="chart") queueChartDraw(); });
 setInterval(()=>{ if(currentRoute()==="chart") updateChartHead(); },10000);
 /* V14-LIVE-CHART */
+
+/* ============================================================
+   V15 STRATEGY DETAIL LIVE CHART
+   Strategy click panna keezha live chart + enga apply aagudhu:
+   ✅ Apply aayirukku  = past paper entry/exit markers + list
+   📍 Ippo apply aagudhu = open paper trade entry/SL/target lines
+   🎯 Apply aaga pogudhu = stored trigger level line (log notes-la
+      irundha mattum) illa rule text. Level invent pannaadhu.
+   Options strategy-na NIFTYBEES underlying chart, label-oda.
+   ============================================================ */
+window.setStratChartSymbol=function(sym){ stratChartSymbol=sym; drawStrategyChart(); };
+function stratChartPick(s,open){
+  const inst=String(s.instruments||"");
+  const isOptions=/option|CE\/PE/i.test(inst);
+  const both=inst.includes("NIFTYBEES")&&inst.includes("GOLDBEES");
+  let sym=stratChartSymbol;
+  if(!sym||(sym==="GOLDBEES"&&!inst.includes("GOLDBEES"))){
+    sym=(open.length&&chartTicks[open[0].instrument])?open[0].instrument:"NIFTYBEES";
+  }
+  return {sym,isOptions,both};
+}
+function entryTs(e,timeField){
+  const t=e[timeField]; if(!e.date||!t) return null;
+  const ts=Date.parse(e.date+"T"+(t.length===5?t+":00":t)+"+05:30");
+  return isFinite(ts)?ts:null;
+}
+function storedTriggerLevel(s,sym){
+  // Latest signal/trade log notes-la "Level 289.75" nu stored irundha mattum edu
+  const es=state.entries.filter(e=>e.strategyId==s.id&&e.instrument===sym)
+    .sort((a,b)=>(b.date+(b.entryTime||"")).localeCompare(a.date+(a.entryTime||"")));
+  for(const e of es){
+    const m=String(e.notes||"").match(/[Ll]evel\s*(?:=|:)?\s*₹?\s*([0-9]{2,5}(?:\.[0-9]{1,2})?)/);
+    if(m){ const p=parseFloat(m[1]); if(isFinite(p)&&p>0) return {price:p,date:e.date}; }
+  }
+  return null;
+}
+function drawStrategyChart(){
+  const c=document.getElementById("strategyChart"); if(!c) return;
+  const s=state.strategies.find(x=>x.id==selectedStrategyId); if(!s) return;
+  const es=state.entries.filter(e=>e.strategyId==s.id);
+  const open=es.filter(e=>e.kind==="trade"&&e.entryPrice!=null&&e.exitPrice==null);
+  const closed=es.filter(e=>entryPnl(e)!==null);
+  const {sym,isOptions,both}=stratChartPick(s,open);
+  const box=document.getElementById("stratChartBox");
+  const row=livePriceMap[sym];
+  const ticks=chartTicks[sym]||[];
+  const lastPrice=row?Number(row.price):(ticks.length?ticks[ticks.length-1][1]:null);
+  if(box){
+    box.innerHTML=`<div class="chart-top strat-chart-top">
+      <div class="chart-symbol-box">
+        <div class="chart-symbol">${sym}${isOptions?" (underlying chart — options paper strategy)":""}</div>
+        <div class="chart-price-row"><span class="chart-price strat-price">${lastPrice!=null?"₹"+lastPrice.toFixed(2):"₹—"}</span></div>
+        <div class="chart-status">${row&&Date.now()-new Date(row.updated_at).getTime()<=20000?"🟢 LIVE • second-second update":"⏸️ Last price • market closed / feed wait — pudhu candle varadhu"}</div>
+      </div>
+      ${both?`<div class="seg" role="group" aria-label="Chart symbol">
+        <button type="button" class="${sym==="NIFTYBEES"?"active":""}" onclick="setStratChartSymbol('NIFTYBEES')">NIFTYBEES</button>
+        <button type="button" class="${sym==="GOLDBEES"?"active":""}" onclick="setStratChartSymbol('GOLDBEES')">GOLDBEES</button>
+      </div>`:""}
+    </div>`;
+  }
+  // ---- Apply panel (moonru category-um text-la clear-aa) ----
+  const trigger=storedTriggerLevel(s,sym);
+  const pastHtml=closed.length?closed.slice(-5).reverse().map(e=>{
+    const p=entryPnl(e);
+    return `<div class="apply-row">✅ <b>Apply aayirukku:</b> ${esc(e.date)} ${esc(e.instrument)} entry ₹${e.entryPrice} ${esc(e.entryTime||"")} → exit ₹${e.exitPrice} ${esc(e.exitTime||"")} • <b class="${p>=0?"pos":"neg"}">${money(p)}</b></div>`;
+  }).join(""):'<div class="apply-row">✅ <b>Apply aayirukku:</b> innum closed paper trade illa.</div>';
+  const nowHtml=open.length?open.map(e=>
+    `<div class="apply-row">📍 <b>Ippo apply aagudhu:</b> ${esc(e.instrument)} open paper trade — entry ₹${e.entryPrice}, SL ${e.stopLoss??"—"}, target ${e.target??"—"} (chart-la lines theriyum)</div>`
+  ).join(""):'<div class="apply-row">📍 <b>Ippo apply aagudhu:</b> open paper trade illa — signal confirm aana dhaan entry.</div>';
+  const nextHtml=trigger
+    ? `<div class="apply-row">🎯 <b>Apply aaga pogudhu:</b> trigger level <b>₹${trigger.price.toFixed(2)}</b> (${esc(trigger.date)} check log-la stored) — chart-la dashed line. Price level mela hold + rule confirm aana dhaan paper entry.</div>`
+    : `<div class="apply-row">🎯 <b>Apply aaga pogudhu — apply aagura idam:</b> ${esc(s.entryRule)}<br><span class="muted">Exact trigger price innum log-la stored illa, adhaala chart-la level line podaala (invent panna maattom). Daily check-la level varum bodhu inga theriyum.</span></div>`;
+  const panel=document.getElementById("stratApplyPanel");
+  if(panel) panel.innerHTML=`<div class="apply-panel">${pastHtml}${nowHtml}${nextHtml}</div>`;
+  const legend=document.getElementById("stratChartLegend");
+  if(legend) legend.innerHTML=
+    `<span class="cl-item"><span class="cl-line" style="background:#2563eb"></span>✅ Apply aayirukku (entry/exit marker)</span>`+
+    `<span class="cl-item"><span class="cl-line" style="background:#ca8a04"></span>📍 Ippo apply aagudhu (entry/SL/target)</span>`+
+    `<span class="cl-item"><span class="cl-line" style="background:#9333ea"></span>🎯 Apply aaga pogudhu (trigger level)</span>`;
+  // ---- Canvas ----
+  const wrapW=c.clientWidth||c.parentElement?.clientWidth||0;
+  if(wrapW<50) return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const cssH=window.innerWidth<=760?280:340;
+  c.style.height=cssH+"px";
+  c.width=Math.round(wrapW*dpr); c.height=Math.round(cssH*dpr);
+  const ctx=c.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+  const W=wrapW,H=cssH,padL=8,padR=64,padT=16,padB=26,plotW=W-padL-padR,plotH=H-padT-padB;
+  ctx.clearRect(0,0,W,H);
+  const candles=buildCandles(sym,1).slice(-90);
+  if(!candles.length){
+    ctx.fillStyle="#5b6f74"; ctx.font="600 15px Inter,sans-serif"; ctx.textAlign="center";
+    ctx.fillText("Innaiku innum live tick varala 📉",W/2,H/2-10);
+    ctx.font="13px Inter,sans-serif";
+    ctx.fillText("Market open aana (9:15 AM) inga "+sym+" candle + apply markers varum",W/2,H/2+14);
+    ctx.textAlign="left"; return;
+  }
+  const lines=[];
+  open.filter(e=>e.instrument===sym).forEach(e=>{
+    lines.push({p:e.entryPrice,label:"Entry ₹"+Number(e.entryPrice).toFixed(2),color:"#ca8a04"});
+    if(e.stopLoss!=null) lines.push({p:e.stopLoss,label:"SL ₹"+Number(e.stopLoss).toFixed(2),color:"#e11d48"});
+    if(e.target!=null) lines.push({p:e.target,label:"Target ₹"+Number(e.target).toFixed(2),color:"#0d9488"});
+  });
+  if(trigger) lines.push({p:trigger.price,label:"🎯 Level ₹"+trigger.price.toFixed(2),color:"#9333ea"});
+  let min=Math.min(...candles.map(x=>x.l)), max=Math.max(...candles.map(x=>x.h));
+  lines.forEach(l=>{ if(l.p>min*0.97&&l.p<max*1.03){min=Math.min(min,l.p);max=Math.max(max,l.p);} });
+  if(lastPrice!=null){min=Math.min(min,lastPrice);max=Math.max(max,lastPrice);}
+  if(max-min<0.05){max+=0.05;min-=0.05;}
+  const pad=(max-min)*0.09; max+=pad; min-=pad;
+  const y=p=>padT+(max-p)/(max-min)*plotH;
+  const n=candles.length, slot=plotW/Math.max(n,1), x=i=>padL+slot*(i+0.5);
+  const t0=candles[0].t, t1=candles[n-1].t+60000;
+  const xTs=ts=>padL+(ts-t0)/(t1-t0)*plotW;
+  ctx.font="11px Inter,sans-serif";
+  for(let g=0;g<=4;g++){
+    const p=min+(max-min)*g/4, yy=y(p);
+    ctx.strokeStyle="rgba(13,148,136,.13)"; ctx.beginPath(); ctx.moveTo(padL,yy); ctx.lineTo(padL+plotW,yy); ctx.stroke();
+    ctx.fillStyle="#5b6f74"; ctx.fillText("₹"+p.toFixed(2),padL+plotW+7,yy+4);
+  }
+  let lastLblX=-999; const step=Math.max(1,Math.ceil(n/6));
+  candles.forEach((cd,i)=>{
+    if(i%step!==0&&i!==n-1) return;
+    const lx=Math.max(padL,Math.min(x(i)-14,padL+plotW-34));
+    if(lx-lastLblX<44) return; lastLblX=lx;
+    ctx.fillStyle="#5b6f74"; ctx.fillText(istTimeStr(cd.t),lx,H-8);
+  });
+  const bw=Math.max(2,Math.min(16,slot*0.62));
+  candles.forEach((cd,i)=>{
+    const col=cd.c>=cd.o?"#0d9488":"#e11d48", cx=x(i);
+    ctx.strokeStyle=col; ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.moveTo(cx,y(cd.h)); ctx.lineTo(cx,y(cd.l)); ctx.stroke();
+    ctx.fillStyle=col;
+    ctx.fillRect(cx-bw/2,y(Math.max(cd.o,cd.c)),bw,Math.max(1.6,y(Math.min(cd.o,cd.c))-y(Math.max(cd.o,cd.c))));
+  });
+  lines.forEach(l=>{
+    if(l.p<min||l.p>max) return;
+    ctx.strokeStyle=l.color; ctx.lineWidth=1.5; ctx.setLineDash([6,4]);
+    ctx.beginPath(); ctx.moveTo(padL,y(l.p)); ctx.lineTo(padL+plotW,y(l.p)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle=l.color; ctx.font="700 11px Inter,sans-serif";
+    ctx.fillText(l.label,padL+6,y(l.p)-5); ctx.font="11px Inter,sans-serif";
+  });
+  // past entry/exit markers (indha chart range + symbol-la irundha mattum)
+  closed.filter(e=>e.instrument===sym).forEach(e=>{
+    const ets=entryTs(e,"entryTime"), xts=entryTs(e,"exitTime"), p=entryPnl(e);
+    if(ets&&ets>=t0&&ets<=t1&&e.entryPrice>=min&&e.entryPrice<=max){
+      const mx=xTs(ets), my=y(e.entryPrice);
+      ctx.fillStyle="#2563eb"; ctx.beginPath();
+      ctx.moveTo(mx,my+16); ctx.lineTo(mx-7,my+28); ctx.lineTo(mx+7,my+28); ctx.closePath(); ctx.fill();
+      ctx.font="800 11px Inter,sans-serif"; ctx.fillText("Entry",mx-14,my+42);
+    }
+    if(xts&&xts>=t0&&xts<=t1&&e.exitPrice>=min&&e.exitPrice<=max){
+      const mx=xTs(xts), my=y(e.exitPrice);
+      ctx.fillStyle=p>=0?"#0d9488":"#e11d48"; ctx.beginPath();
+      ctx.moveTo(mx,my-16); ctx.lineTo(mx-7,my-28); ctx.lineTo(mx+7,my-28); ctx.closePath(); ctx.fill();
+      ctx.font="800 11px Inter,sans-serif";
+      ctx.fillText("Exit "+money(p),Math.min(mx-20,padL+plotW-74),my-34);
+    }
+    ctx.font="11px Inter,sans-serif";
+  });
+  if(lastPrice!=null&&lastPrice>=min&&lastPrice<=max){
+    const yy=y(lastPrice);
+    ctx.strokeStyle="#eab308"; ctx.lineWidth=1.6; ctx.setLineDash([7,5]);
+    ctx.beginPath(); ctx.moveTo(padL,yy); ctx.lineTo(padL+plotW,yy); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle="#eab308"; ctx.fillRect(padL+plotW+2,yy-10,58,20);
+    ctx.fillStyle="#102a2e"; ctx.font="800 11.5px Inter,sans-serif";
+    ctx.fillText("₹"+lastPrice.toFixed(2),padL+plotW+7,yy+4);
+  }
+}
+/* V15-STRATEGY-CHART */
