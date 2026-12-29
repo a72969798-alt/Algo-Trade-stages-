@@ -433,3 +433,142 @@ body:not(.nav-hidden) .nav-toggle{left:calc(var(--side-w) + 14px)}
 .lt-label{font-size:11px;letter-spacing:.12em;font-weight:700;color:#2ee6a8}
 .lt-item{background:rgba(46,230,168,.12);border:1px solid rgba(46,230,168,.35);padding:4px 10px;border-radius:999px}
 .lt-item small{opacity:.65}
+
+/* ============================================================
+   V8 — Primevia Studio professional pro level (29 Dec 2026)
+   White background, bright yellow + teal, NO purple.
+   CSS override layer only: features, IDs, routes, JS unchanged.
+   ============================================================ */
+:root{
+  --bg:#ffffff; --bg2:#f7fbfb; --panel:#ffffff; --panel-solid:#ffffff;
+  --border:#e2eeee; --border-strong:#14b8a6;
+  --text:#102a2e; --muted:#5b6f74;
+  --violet:#0d9488; --indigo:#0f766e; --pink:#f59e0b; --cyan:#14b8a6;
+  --teal:#0d9488; --coral:#e11d48; --amber:#d97706; --sky:#0f766e;
+  --yellow:#ffd400; --yellow-soft:#fff6cc; --teal-soft:#e6f7f4;
+  --radius:20px; --shadow:0 18px 45px rgba(13,84,80,.13);
+}
+body{background:#fff;color:var(--text)}
+.aurora{background:linear-gradient(180deg,#ffffff 0%,#f4fbf9 55%,#fffdf0 100%)}
+.blob{opacity:.5;filter:blur(80px)}
+.b1{background:#ffe45c}.b2{background:#99f6e4}.b3{background:#fef08a}
+.b4{background:#5eead4;opacity:.35}.b5{background:#fde68a;opacity:.4}
+.grid-overlay{background-image:linear-gradient(rgba(13,148,136,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(13,148,136,.06) 1px,transparent 1px)}
+::selection{background:var(--yellow);color:#102a2e}
+
+/* headings + gradient text: teal -> amber, no purple */
+h1,h2,h3{color:#0c262b}
+.grad{background:linear-gradient(92deg,#0d9488,#14b8a6 40%,#eab308 85%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rainbowSlide 7s linear infinite}
+.hero-sub{color:var(--muted)} .hero-sub b{color:#0c262b}
+.pill,.page-head .pill,.hero .pill{color:#0f766e;background:var(--teal-soft);border:1px solid #99e5da}
+.pill .dot{background:#14b8a6;box-shadow:0 0 0 0 rgba(20,184,166,.55)}
+
+/* sidebar: clean white professional */
+.sidebar{background:rgba(255,255,255,.94);border-right:1px solid var(--border);box-shadow:14px 0 40px rgba(13,84,80,.10)}
+.sidebar::before{background:linear-gradient(90deg,var(--yellow),#14b8a6,var(--yellow));background-size:220% 100%}
+.logo-mark{color:#102a2e;background:linear-gradient(135deg,var(--yellow),#ffe45c 55%,#14b8a6);box-shadow:0 10px 26px rgba(234,179,8,.38)}
+.logo-text{color:#0c262b}
+.logo-text b{background:linear-gradient(90deg,#0d9488,#eab308);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo-text small{color:var(--muted)}
+nav#tabs a{--acc:#14b8a6;--acc2:#0d9488;color:#33545a;background:#fff;border:1px solid var(--border);box-shadow:0 4px 14px rgba(13,84,80,.06);backdrop-filter:none;-webkit-backdrop-filter:none}
+nav#tabs a:nth-child(odd){--acc:#eab308;--acc2:#f59e0b}
+nav#tabs a:nth-child(even){--acc:#14b8a6;--acc2:#0d9488}
+.nav-ic{color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));border:none;box-shadow:0 7px 18px rgba(13,84,80,.20);backdrop-filter:none;-webkit-backdrop-filter:none}
+nav#tabs a:nth-child(odd) .nav-ic{color:#102a2e}
+nav#tabs a:hover,nav#tabs a:focus-visible,nav#tabs a:active{color:#0c262b;background:var(--yellow-soft);border-color:#f5d90a;box-shadow:0 10px 26px rgba(234,179,8,.28)}
+nav#tabs a.active{color:#fff;background:linear-gradient(100deg,#14b8a6,#0d9488);border-color:#0d9488;box-shadow:0 14px 32px rgba(13,148,136,.35)}
+nav#tabs a.active .nav-ic{background:rgba(255,255,255,.25);color:#fff;box-shadow:none}
+.nav-toggle{color:#102a2e;background:linear-gradient(135deg,var(--yellow),#ffe45c);border:1px solid #f5d90a;box-shadow:0 12px 30px rgba(234,179,8,.40)}
+.side-paper{color:#0f766e;background:var(--teal-soft);border-color:#99e5da}
+.side-paper .dot{background:#14b8a6}
+.sidebar .sync{background:#f7fbfb;border-color:var(--border);color:var(--muted)}
+
+/* buttons: yellow primary, teal ghost */
+.btn.primary,button.primary,.send-btn{color:#102a2e;background:linear-gradient(120deg,var(--yellow),#ffe45c 60%,#facc15);background-size:200% 100%;border:1px solid #f5d90a;box-shadow:0 12px 30px rgba(234,179,8,.38);animation:rainbowSlide 5s linear infinite}
+.btn.primary:hover,button.primary:hover{box-shadow:0 18px 40px rgba(234,179,8,.48)}
+.btn.ghost{color:#0f766e;background:#fff;border:1.5px solid #14b8a6}
+.btn.ghost:hover{background:var(--teal-soft);border-color:#0d9488}
+button{background:#fff;color:#0c262b;border:1px solid var(--border);box-shadow:0 4px 14px rgba(13,84,80,.06)}
+button:hover{border-color:#14b8a6;background:var(--teal-soft)}
+
+/* hero chart + stats + ticker */
+.glass-chart{background:#fff;border:1px solid var(--border);box-shadow:var(--shadow)}
+.gc-head{color:var(--muted)}
+.badge{background:var(--yellow-soft);border-color:#f5d90a;color:#854d0e}
+.badge.live{color:#0f766e;background:var(--teal-soft);border-color:#99e5da}
+.chart-grid path{stroke:rgba(13,148,136,.14)}
+.chart-dot{fill:#fff;stroke:#0d9488}
+.gc-foot{color:var(--muted)}
+.float-chip{background:#fff;border:1px solid var(--border);color:var(--muted);box-shadow:var(--shadow)}
+.float-chip b{color:#0c262b}
+.hstat{background:#fff;border:1px solid var(--border);box-shadow:0 10px 26px rgba(13,84,80,.08)}
+.hstat b{color:#0d9488}.hstat:nth-child(odd) b{color:#ca8a04}
+.hstat span{color:var(--muted)}
+.live-ticker{background:#fff;border:1.5px solid #99e5da;box-shadow:0 12px 30px rgba(13,148,136,.14);color:#0c262b}
+.lt-label{color:#0d9488}
+.lt-item{background:var(--yellow-soft);border:1px solid #f5d90a;color:#0c262b}
+
+/* feature cards / steps / strips */
+.feature{background:#fff;border:1px solid var(--border);box-shadow:0 12px 32px rgba(13,84,80,.08)}
+.feature::before{background:radial-gradient(420px 200px at var(--mx,50%) var(--my,0%),rgba(255,212,0,.20),transparent 65%)}
+.feature:nth-child(odd){--fc:#eab308}.feature:nth-child(even){--fc:#14b8a6}
+.feature:hover{border-color:var(--fc);box-shadow:0 20px 44px rgba(13,84,80,.16)}
+.feature p,.section-sub{color:var(--muted)}
+.f-icon{color:#fff}
+.f-icon.violet,.f-icon.sky,.f-icon.coral{background:linear-gradient(135deg,#14b8a6,#0d9488);box-shadow:0 10px 24px rgba(13,148,136,.35)}
+.f-icon.teal,.f-icon.amber,.f-icon.pink,.f-icon.cyan{background:linear-gradient(135deg,var(--yellow),#f59e0b);color:#102a2e;box-shadow:0 10px 24px rgba(234,179,8,.38)}
+.step{background:#fff;border:1px solid var(--border);box-shadow:0 10px 26px rgba(13,84,80,.07)}
+.step span{color:#102a2e;background:linear-gradient(135deg,var(--yellow),#facc15);box-shadow:0 8px 20px rgba(234,179,8,.4)}
+.step:nth-child(even) span{color:#fff;background:linear-gradient(135deg,#14b8a6,#0d9488);box-shadow:0 8px 20px rgba(13,148,136,.35)}
+.step p{color:var(--muted)}
+.rules-strip{background:linear-gradient(120deg,var(--yellow-soft),var(--teal-soft));border:1px solid #d9ece8}
+.rules-strip b{background:none;-webkit-background-clip:initial;background-clip:initial;color:#0d9488}
+.rules-strip div:nth-child(odd) b{color:#ca8a04}
+.rules-strip span{color:var(--muted)}
+.cta-band{background:linear-gradient(140deg,#fffbeb,#f0fdfa);border:1px solid #d9ece8;box-shadow:var(--shadow)}
+.cta-band p{color:var(--muted)}
+
+/* panels, cards, forms, tables */
+.card,.panel,.strategy,.entry{background:#fff;border:1px solid var(--border);box-shadow:0 12px 32px rgba(13,84,80,.08);backdrop-filter:none}
+.strategy:hover,.entry:hover,.card:hover{border-color:#14b8a6;box-shadow:0 18px 42px rgba(13,84,80,.15)}
+.card b{color:#0d9488}.card:nth-child(odd) b{color:#ca8a04}
+.card span{color:var(--muted)}
+label{color:#24444a}
+input,select,textarea{background:#fff;border:1.5px solid #d9e8e6;color:#0c262b}
+input:focus,select:focus,textarea:focus{border-color:#14b8a6;box-shadow:0 0 0 3px rgba(20,184,166,.22)}
+.result,.alert{background:#f0fdfa;border:1px solid #99e5da;color:#0c262b}
+th{color:var(--muted)} td,th{border-bottom:1px solid #e6f0ee}
+tr:hover,tbody tr:hover{background:#fffbeb}
+.pos{color:#0d9488}.neg{color:#e11d48}.muted{color:var(--muted)}
+canvas{background:#f7fbfb;border:1px solid var(--border)}
+.check{background:#fff;border:1px solid var(--border);color:#0c262b}
+.check:hover{border-color:#f5d90a}
+.check:has(input:checked){border-color:#14b8a6;background:#f0fdfa}
+.check input{accent-color:#0d9488}
+footer{background:#fff;border-top:1px solid var(--border);color:var(--muted)}
+.foot-logo{color:#0c262b}
+.foot-logo b{background:linear-gradient(90deg,#0d9488,#eab308);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* chat: light professional */
+.chat-shell{border-color:#99e5da;box-shadow:var(--shadow)}
+.chat-head{background:linear-gradient(110deg,#0d9488,#14b8a6 60%,#eab308);background-size:200% 100%}
+.chat-avatar{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.55)}
+.chat-head-text b{color:#fff}
+.chip{color:#102a2e;border:1px solid #f5d90a}
+.chip:nth-child(odd){background:linear-gradient(120deg,var(--yellow),#facc15);box-shadow:0 7px 18px rgba(234,179,8,.35)}
+.chip:nth-child(even){color:#fff;background:linear-gradient(120deg,#14b8a6,#0d9488);border-color:#0d9488;box-shadow:0 7px 18px rgba(13,148,136,.32)}
+.chat-shell .chat,.chat{background:#f7fbfb;border:1px solid var(--border)}
+.msg.user{color:#102a2e;background:linear-gradient(130deg,var(--yellow),#facc15);box-shadow:0 10px 24px rgba(234,179,8,.35)}
+.msg.bot{color:#0c262b;background:#fff;border:1px solid var(--border);box-shadow:0 8px 22px rgba(13,84,80,.08)}
+.bot-av{background:linear-gradient(135deg,#14b8a6,#0d9488);box-shadow:0 7px 18px rgba(13,148,136,.35)}
+.user-av{color:#102a2e;background:linear-gradient(135deg,var(--yellow),#f59e0b);box-shadow:0 7px 18px rgba(234,179,8,.4)}
+.chat-empty{color:var(--muted)} .chat-empty b{color:#0c262b}
+.msg.typing span{background:#14b8a6}.msg.typing span:nth-child(2){background:#eab308}.msg.typing span:nth-child(3){background:#0d9488}
+.chat-input-bar{background:#fff;border:1.5px solid #99e5da;box-shadow:0 14px 36px rgba(13,84,80,.14)}
+.chat-input-bar input{background:transparent;border:none}
+@media(max-width:760px){
+  .sidebar{background:rgba(255,255,255,.97)}
+  nav#tabs a{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.grad,.btn.primary,button.primary,.send-btn,.chat-head{animation:none}}
+/* V8-PRIMEVIA-PRO */
