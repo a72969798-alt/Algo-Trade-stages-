@@ -24,6 +24,7 @@ const seed = {
 };
 
 let state = loadLocal();
+let selectedStrategyId = null;
 let supabaseClient = null, currentUser = null, applyingRemote = false;
 
 function loadLocal(){
@@ -153,6 +154,67 @@ function calcRisk(){
   out.textContent=`Qty: ${qty}\nActual risk: ${money(per*qty)}\nPosition value: ${money(entry*qty)} (max ₹900)\nTarget (${r}R): ₹${(entry+per*r).toFixed(2)}\n1R vandha SL entry price-ku maathu.`;
 }
 
+
+// ---- V9: ovvoru strategy-kkum thani button + thani live performance view ----
+window.openStrategy=function(id){
+  selectedStrategyId=id;
+  renderStrategyDetail();
+  const el=document.getElementById("strategyDetail");
+  if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+};
+function livePriceFor(symbol){
+  try{ const r=livePriceMap[symbol]; return r?Number(r.price):null; }catch(e){ return null; }
+}
+function renderStrategyDetail(){
+  const btnBox=document.getElementById("strategyButtons");
+  const box=document.getElementById("strategyDetail");
+  if(!btnBox||!box) return;
+  if(!state.strategies.length){ btnBox.innerHTML=""; box.innerHTML='<div class="panel">Strategy onnum illa. Install page-la install pannu.</div>'; return; }
+  if(!state.strategies.some(s=>s.id==selectedStrategyId)) selectedStrategyId=state.strategies[0].id;
+  btnBox.innerHTML=state.strategies.map(s=>{const st=statsFor(s.id);const on=s.id==selectedStrategyId;
+    return `<button type="button" class="strategy-btn${on?" active":""}" onclick="openStrategy(${s.id})" aria-pressed="${on}">
+      <span class="sb-name">${esc(s.name)} ${esc(s.version)}</span>
+      <span class="sb-meta"><span class="sb-dot ${s.status==="testing"?"run":""}"></span>${esc(s.status)} • Health ${st.health}</span>
+      <span class="sb-pnl ${st.netPnl>=0?"pos":"neg"}">${money(st.netPnl)}</span>
+    </button>`}).join("");
+  const s=state.strategies.find(x=>x.id==selectedStrategyId);
+  const st=statsFor(s.id);
+  const es=state.entries.filter(e=>e.strategyId==s.id);
+  const open=es.filter(e=>e.kind==="trade"&&e.entryPrice!=null&&e.exitPrice==null);
+  const last=es.length?[...es].sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]:null;
+  const openHtml=open.length?open.map(e=>{
+    const lp=livePriceFor(e.instrument);
+    const fl=(lp!=null&&e.qty)?(lp-e.entryPrice)*e.qty-(e.charges||0):null;
+    return `<div class="sd-open">📍 <b>Open paper position:</b> ${esc(e.instrument)} • Entry ₹${e.entryPrice} ${esc(e.entryTime||"")} • Qty ${e.qty??"—"} • SL ${e.stopLoss??"—"} • Target ${e.target??"—"}${lp!=null?` • Live ₹${lp.toFixed(2)}`:""}${fl!=null?` • Floating <b class="${fl>=0?"pos":"neg"}">${money(fl)}</b>`:""}</div>`;
+  }).join(""):'<div class="sd-open none">Open paper position illa.</div>';
+  const recent=[...es].reverse().slice(0,8);
+  const logHtml=recent.length?`<div class="sd-log">${recent.map(e=>{const pnl=entryPnl(e);
+    return `<div class="sd-log-row"><b>${esc(e.date)}</b> ${esc(e.instrument)} • ${esc(e.kind)} • Signal ${esc(e.signal)}${e.score!=null?` • Score ${e.score}/6`:""}${e.priceAtCheck!=null?` • Price ₹${e.priceAtCheck}`:""}${e.entryPrice!=null?` • Entry ₹${e.entryPrice}`:""}${e.exitPrice!=null?` • Exit ₹${e.exitPrice}`:""}${pnl!==null?` • <b class="${pnl>=0?"pos":"neg"}">${money(pnl)}</b>`:""}<br><span class="muted">${esc(e.notes||"")}</span></div>`}).join("")}</div>`
+    :'<p class="muted">Innum signal / trade log illa.</p>';
+  box.innerHTML=`<div class="panel strategy-detail">
+    <div class="sd-head"><h3>${esc(s.name)} ${esc(s.version)}</h3><span class="badge live">${esc(s.status)}</span><span class="badge">Health ${st.health}/100</span><span class="badge">${esc(st.verdict)}</span></div>
+    <p class="muted">${esc(s.type)} • ${esc(s.instruments)} • ${esc(s.timeframe)}</p>
+    <p>${s.status==="testing"?"🟢 Live paper test run aagudhu":"⏸️ Status: "+esc(s.status)}${last?` • Last check: <b>${esc(last.date)}</b> ${esc(last.instrument)} signal ${esc(last.signal)}`:" • Innum check log illa"}</p>
+    ${openHtml}
+    <div class="cards sd-cards">
+      <div class="card"><span>Net paper P&L</span><b class="${st.netPnl>=0?"pos":"neg"}">${money(st.netPnl)}</b></div>
+      <div class="card"><span>Win rate</span><b>${st.winRate??"—"}${st.winRate!=null?"%":""}</b></div>
+      <div class="card"><span>Closed trades</span><b>${st.closed}</b></div>
+      <div class="card"><span>Wins / Losses</span><b>${st.wins} / ${st.losses}</b></div>
+      <div class="card"><span>Signal checks</span><b>${st.checks}</b></div>
+      <div class="card"><span>Avg R</span><b>${st.avgR?.toFixed(2)??"—"}</b></div>
+      <div class="card"><span>Peak / Fall</span><b>${money(st.peak)} / ${money(st.fall)}</b></div>
+      <div class="card"><span>Rule follow</span><b>${st.rulePct??"—"}${st.rulePct!=null?"%":""}</b></div>
+    </div>
+    <p><b>Entry rule:</b> ${esc(s.entryRule)}</p>
+    <p><b>Exit rule:</b> ${esc(s.exitRule)}</p>
+    <p>Capital ${money(s.capital)} • Max risk ${money(s.maxRisk)} • Target ${s.targetR}R • ${esc(s.maxQty)} • Test goal ${s.testGoalDays} days</p>
+    <p class="muted">${esc(s.notes||"")}</p>
+    <h4>Recent signal / trade log</h4>
+    ${logHtml}
+  </div>`;
+}
+
 function renderAll(){
   const allClosed = state.entries.filter(e=>entryPnl(e)!==null);
   const net = allClosed.reduce((a,e)=>a+entryPnl(e),0);
@@ -187,6 +249,7 @@ function renderAll(){
     <button onclick="editStrategy(${s.id})">Rules edit</button>
     <button onclick="deleteStrategy(${s.id})">Delete</button></div></div>`}).join("");
 
+  renderStrategyDetail();
   const opts = state.strategies.map(s=>`<option value="${s.id}">${esc(s.name)} ${esc(s.version)}</option>`).join("");
   ["eStrategy","btStrategy"].forEach(id=>document.getElementById(id).innerHTML=opts);
   document.getElementById("replaySelect").innerHTML = state.entries.map(e=>`<option value="${e.id}">${e.date} ${esc(e.instrument)} ${esc(strategyName(e.strategyId))}</option>`).join("");
@@ -417,7 +480,7 @@ async function fetchLivePrices(){
   const {data,error}=await supabaseClient.from("live_prices").select("*");
   if(error||!data) return;
   data.forEach(r=>livePriceMap[r.symbol]=r);
-  renderLiveTicker();
+  renderLiveTicker(); if(typeof renderStrategyDetail==="function") renderStrategyDetail();
 }
 function initLivePrices(){
   fetchLivePrices();
