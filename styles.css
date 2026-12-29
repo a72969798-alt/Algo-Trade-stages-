@@ -703,3 +703,8 @@ button{white-space:normal}
 .trade-filters label{flex:1 1 160px}
 #tradeChart{width:100%;height:auto;max-width:100%}
 @media(max-width:760px){.trade-cards{grid-template-columns:1fr 1fr}.trade-cards .card b{font-size:20px;overflow-wrap:anywhere}}
+
+/* V13-TRADE-NOTIFY */
+.trade-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);background:#0f766e;color:#fff;padding:14px 20px;border-radius:14px;font-weight:700;box-shadow:0 16px 40px rgba(13,84,80,.35);transition:transform .35s;z-index:99;max-width:92vw;text-align:center}
+.trade-toast.show{transform:translate(-50%,0)}
+.trade-notify button{margin-right:10px}

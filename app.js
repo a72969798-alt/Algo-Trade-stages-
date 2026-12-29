@@ -294,6 +294,33 @@ function drawChart(){
   pts.forEach((p,i)=>{const x=40+i*(c.width-60)/Math.max(1,pts.length-1),y=130-p/max*105;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
 }
 
+
+// ---- Profit/Loss notification (website open-la irundha mattum; background push illa) ----
+let lastClosedCount=null;
+window.enableTradeNotifications=async()=>{
+  const st=document.getElementById("notifyStatus");
+  if(!("Notification" in window)){ if(st)st.textContent=" Indha browser-la notification support illa."; return; }
+  const perm=await Notification.requestPermission();
+  if(st) st.textContent = perm==="granted" ? " ✅ Notification ON. Website open-la irundha profit/loss notification varum." : " Permission kidaikala — browser settings-la allow pannu.";
+};
+function showTradeToast(msg){
+  const t=document.getElementById("tradeToast"); if(!t) return;
+  t.textContent=msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),8000);
+}
+function checkTradeNotification(closed){
+  if(lastClosedCount===null){ lastClosedCount=closed.length; return; }
+  if(closed.length>lastClosedCount){
+    const e=closed[closed.length-1]; const p=entryPnl(e);
+    const msg=`${p>=0?"✅ Profit":"❌ Loss"}: ${strategyName(e.strategyId)} ${e.instrument} ${money(p)} (paper)`;
+    showTradeToast(msg);
+    if("Notification" in window && Notification.permission==="granted"){
+      try{ new Notification(p>=0?"Paper Trade Profit ✅":"Paper Trade Loss ❌",{body:msg}); }catch(err){}
+    }
+  }
+  lastClosedCount=closed.length;
+}
+
 // ---- Trade Record / En Trade History (real logged closed paper trades only) ----
 let tradeFilterStrategy="all", tradeFilterResult="all";
 window.setTradeFilter=()=>{ tradeFilterStrategy=document.getElementById("tradeFilterStrategy").value; tradeFilterResult=document.getElementById("tradeFilterResult").value; renderTrades(); };
@@ -301,7 +328,7 @@ function closedTrades(){ return state.entries.filter(e=>entryPnl(e)!==null).sort
 function tradeR(e){ const risk=(e.entryPrice-(e.stopLoss??e.entryPrice))*e.qty; return risk>0?entryPnl(e)/risk:null; }
 function renderTrades(){
   const box=document.getElementById("tradeSummary"); if(!box) return;
-  const closed=closedTrades(); const pnls=closed.map(entryPnl);
+  const closed=closedTrades(); checkTradeNotification(closed); const pnls=closed.map(entryPnl);
   const wins=pnls.filter(p=>p>0), losses=pnls.filter(p=>p<0);
   const totalProfit=wins.reduce((a,b)=>a+b,0), totalLoss=losses.reduce((a,b)=>a+b,0), net=totalProfit+totalLoss;
   let streak="—"; if(pnls.length){ const last=pnls[pnls.length-1]; let n=0; for(let i=pnls.length-1;i>=0;i--){ if((last>0&&pnls[i]>0)||(last<0&&pnls[i]<0)) n++; else break; } streak=(last>0?"🔥 ":"❄️ ")+n+(last>0?" win":" loss")+" continuous"; }

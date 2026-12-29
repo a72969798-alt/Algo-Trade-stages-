@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=7"></script>
 </head>
@@ -196,7 +196,13 @@
 <!-- ============ TRADE RECORD PAGE ============ -->
 <section id="tab-trades" class="tab page">
   <div class="page-head reveal"><span class="pill">TRADE RECORD</span><h2>En Trade <span class="grad">History</span></h2><p>Ethana trade, evlo profit, evlo loss, loss-la irundhu eppo veliya vandhom — ellaame inga clear-aa theriyum. Paper trade mattum.</p></div>
+  <div class="panel trade-notify"><h3>🔔 Profit / Loss Notification</h3>
+  <p>Website open-la irukkum bodhu pudhu paper trade close aana, profit aanaalum loss aanaalum notification + toast varum.</p>
+  <p class="muted">Honest-aa: website close pannitta browser notification varaadhu. Main notification Muse chat-la daily + intraday report dhaan.</p>
+  <button class="primary" onclick="enableTradeNotifications()">Notification ON pannu</button>
+  <span id="notifyStatus" class="muted"></span></div>
   <div id="tradeSummary" class="cards trade-cards"></div>
+  <div id="tradeToast" class="trade-toast" role="status" aria-live="polite"></div>
   <div class="panel"><h3>Loss Recovery — eppo veliya vandhom?</h3><div id="tradeRecovery"></div>
   <canvas id="tradeChart" width="640" height="260"></canvas><div id="tradeChartInfo" class="muted"></div></div>
   <div class="panel"><h3>Ovvoru Trade-um</h3>
@@ -312,6 +318,6 @@
   <p>Paper trading only. Idhu live order podaathu. Profit guarantee illa — data dhaan mudivu.<br>Broker password, OTP, PIN, API secret inga podaatha.</p>
 </footer>
 </div>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
