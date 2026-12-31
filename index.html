@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=16">
+<link rel="stylesheet" href="styles.css?v=17">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js?v=7"></script>
 </head>
@@ -54,6 +54,7 @@
       </div>
       <div id="heroStats" class="hero-stats"></div>
       <div id="liveTicker" class="live-ticker"><span class="lt-label">LIVE PRICE</span><span id="liveTickerBody">Groww feed connect aagala — NIFTY 50 feed deploy aana inga second-second price varum</span></div>
+      <div id="engineStatus" class="live-ticker"><span class="lt-label">ENGINE</span><span id="engineStatusBody">⏳ Second-second engine status check pannuren…</span></div>
     </div>
     <div class="hero-visual reveal" aria-hidden="true">
       <div class="glass-chart tilt">
@@ -250,6 +251,9 @@
     <div id="tradeTable"></div>
   </div>
   <div class="panel"><h3>Strategy-wise Breakdown</h3><div id="tradeBreakdown"></div></div>
+  <div class="panel"><h3>⚡ Second-Second Engine Trades (Supabase live)</h3>
+  <p class="muted">Engine trigger hit aana odane paper entry inga varum. Target / SL / 3:15 PM hit aana close + P&amp;L automatic. Paper mattum, live order illa.</p>
+  <div id="engineTrades"><p class="muted">Engine trades load pannuren…</p></div></div>
 </section>
 
 <!-- ============ TEST LOG PAGE ============ -->
@@ -355,6 +359,6 @@
   <p>Paper trading only — ella strategy-um NIFTY 50 index paper (1 lot = 65 units). Idhu live order podaathu. Profit guarantee illa — data dhaan mudivu.<br>Broker password, OTP, PIN, API secret inga podaatha.</p>
 </footer>
 </div>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

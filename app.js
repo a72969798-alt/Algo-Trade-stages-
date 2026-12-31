@@ -1358,3 +1358,62 @@ function drawStrategyChart(){
   }
 }
 /* V15-STRATEGY-CHART */
+
+/* ============================================================
+   V17 SECOND-SECOND ENGINE — Supabase paper_trades + engine status
+   Engine (Edge Function) trigger hit aana paper entry podum,
+   target/SL/3:15 close pannum. Website adha padichu kaattum.
+   Table innum create aagala-na honest-aa setup pending-nu kaattum.
+   ============================================================ */
+let engineTradesCache=[];
+function engineTime(iso){ return iso?new Date(iso).toLocaleTimeString("en-IN",{hour12:false}):"—"; }
+async function fetchEngine(){
+  const statusEl=document.getElementById("engineStatusBody");
+  const tradesEl=document.getElementById("engineTrades");
+  if(!supabaseClient){ if(statusEl)statusEl.textContent="⚪ Engine OFF — Supabase connect aagala"; return; }
+  try{
+    const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});
+    const [dayRes,tradeRes]=await Promise.all([
+      supabaseClient.from("engine_day_state").select("*").eq("trade_date",today).maybeSingle(),
+      supabaseClient.from("paper_trades").select("*").order("entry_time",{ascending:false}).limit(50)
+    ]);
+    if(dayRes.error||tradeRes.error) throw (dayRes.error||tradeRes.error);
+    const day=dayRes.data;
+    if(statusEl){
+      if(day&&day.last_tick_at){
+        const ageSec=Math.round((Date.now()-new Date(day.last_tick_at).getTime())/1000);
+        const on=ageSec<=120;
+        statusEl.innerHTML=on
+          ? `🟢 <b>Second-second engine ON</b> — NIFTY ${day.last_price??"—"} • last tick ${engineTime(day.last_tick_at)} (${ageSec}s munnadi) • level ${day.prev_day_high??"wait"}`
+          : `🔴 <b>Engine OFF / tick varala</b> — last tick ${engineTime(day.last_tick_at)} (${ageSec}s munnadi). Market close illa deploy pending-aa irukkalaam.`;
+      }else{
+        statusEl.textContent="🔴 Engine OFF — inniki tick innum varala. SQL run + Edge Function deploy aana apram market hours-la ON aagum.";
+      }
+    }
+    engineTradesCache=tradeRes.data||[];
+    if(tradesEl){
+      if(!engineTradesCache.length){
+        tradesEl.innerHTML="<p class='muted'>Engine paper trade innum illa bro. Trigger hit aana odane inga varum.</p>";
+      }else{
+        tradesEl.innerHTML=`<div style="overflow-x:auto"><table class="trade-table"><tr><th>Date</th><th>Strategy</th><th>Entry</th><th>SL / Target</th><th>Status</th><th>Exit</th><th>P&amp;L</th></tr>`+
+          engineTradesCache.map(t=>{
+            const p=t.pnl==null?null:Number(t.pnl);
+            return `<tr><td>${esc(t.trade_date)}</td><td><b>${esc(t.strategy_code)}</b> ${esc(t.strategy_name||"")}</td>`+
+            `<td>${engineTime(t.entry_time)}<br>${Number(t.entry_price).toFixed(2)}</td>`+
+            `<td>SL ${Number(t.sl_price).toFixed(2)}<br>T ${Number(t.target_price).toFixed(2)}</td>`+
+            `<td>${t.status==="open"?"🟡 Open":"⚪ Closed"}</td>`+
+            `<td>${t.exit_price!=null?engineTime(t.exit_time)+"<br>"+Number(t.exit_price).toFixed(2)+"<br>"+esc(t.exit_reason||""):"—"}</td>`+
+            `<td class="${p==null?"":p>=0?"pos":"neg"}"><b>${p==null?"—":(p>=0?"✅ ":"❌ ")+money(p)}</b></td></tr>`;
+          }).join("")+"</table></div>";
+      }
+    }
+  }catch(err){
+    if(statusEl)statusEl.textContent="🔴 Engine OFF — setup pending (engine-setup.sql run + swift-endpoint deploy pannanum).";
+    if(tradesEl)tradesEl.innerHTML="<p class='muted'>Engine table innum create aagala. Setup mudinja apram trades inga varum.</p>";
+  }
+}
+(function initEngine(){
+  const start=()=>{ fetchEngine(); setInterval(fetchEngine,5000); };
+  if(supabaseClient) start();
+  else { let n=0; const iv=setInterval(()=>{ if(supabaseClient||++n>20){ clearInterval(iv); if(supabaseClient)start(); } },500); }
+})();
